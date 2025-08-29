@@ -40,15 +40,15 @@ export const defaultSeatLayout: SeatLayout = {
   gapCol: 3,
   gapRow: 0,
   doorPos: 4,
-  layout: [
-    ["driver", "empty", "aisle", "seat", "empty"],
-    ["seat", "seat", "aisle", "seat", "seat"],
-    ["seat", "seat", "aisle", "seat", "seat"],
-    ["door", "door", "aisle", "seat", "seat"],
-    ["seat", "seat", "aisle", "seat", "seat"],
-    ["seat", "seat", "aisle", "seat", "seat"],
-    ["seat", "seat", "seat", "seat", "seat"],
-  ],
+  layout: {
+    0: ["driver", "empty", "aisle", "seat", "empty"],
+    1: ["seat", "seat", "aisle", "seat", "seat"],
+    2: ["seat", "seat", "aisle", "seat", "seat"],
+    3: ["door", "door", "aisle", "seat", "seat"],
+    4: ["seat", "seat", "aisle", "seat", "seat"],
+    5: ["seat", "seat", "aisle", "seat", "seat"],
+    6: ["seat", "seat", "seat", "seat", "seat"],
+  },
 };
 
 export const allOperators: Omit<Operator, 'id'>[] = [

@@ -38,6 +38,8 @@ import { defaultSeatLayout } from "@/lib/mock-data";
 
 const SeatLayoutView = ({ layout }: { layout: Schedule['seatLayout']}) => {
     let seatCounter = 0;
+    const gridLayout = Object.values(layout.layout);
+    
     return (
         <div className="border rounded-lg p-2 bg-gray-50 dark:bg-gray-800">
              <div
@@ -46,7 +48,7 @@ const SeatLayoutView = ({ layout }: { layout: Schedule['seatLayout']}) => {
                 gridTemplateColumns: `repeat(${layout.cols}, minmax(0, 1fr))`,
               }}
             >
-                {layout.layout.flat().map((seatType, index) => {
+                {gridLayout.flat().map((seatType, index) => {
                     if (seatType === 'seat') {
                         seatCounter++;
                         return <div key={index} className="w-6 h-6 bg-blue-200 text-blue-800 text-xs flex items-center justify-center rounded-sm">{seatCounter}</div>
@@ -73,7 +75,7 @@ export default function BusesPage() {
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedSchedule, setSelectedSchedule] = useState<ScheduleWithDetails | null>(null);
-  const [currentSchedule, setCurrentSchedule] = useState<Partial<Schedule> | null>(null);
+  const [currentSchedule, setCurrentSchedule] = useState<Partial<ScheduleWithDetails> | null>(null);
 
   const [routeFilter, setRouteFilter] = useState<string>("all");
   const { searchQuery } = useSearch();
@@ -196,7 +198,7 @@ export default function BusesPage() {
       );
   })
 
-  const totalSeats = selectedSchedule?.seatLayout.layout.flat().filter(s => s === 'seat').length;
+  const totalSeats = selectedSchedule?.seatLayout ? Object.values(selectedSchedule.seatLayout.layout).flat().filter(s => s === 'seat').length : 0;
 
   return (
     <>
