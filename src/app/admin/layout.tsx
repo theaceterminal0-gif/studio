@@ -49,43 +49,57 @@ export default function AdminLayout({
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={isActive("/admin")}>
-                <Link href="/admin"><Home /> Dashboard</Link>
-              </SidebarMenuButton>
+              <Link href="/admin" legacyBehavior passHref>
+                <SidebarMenuButton as="a" isActive={isActive("/admin")}>
+                  <Home /> Dashboard
+                </SidebarMenuButton>
+              </Link>
             </SidebarMenuItem>
              <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={isActive("/admin/routes")}>
-                <Link href="/admin/routes"><RouteIcon /> Routes</Link>
-              </SidebarMenuButton>
+              <Link href="/admin/routes" legacyBehavior passHref>
+                <SidebarMenuButton as="a" isActive={isActive("/admin/routes")}>
+                  <RouteIcon /> Routes
+                </SidebarMenuButton>
+              </Link>
             </SidebarMenuItem>
              <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={isActive("/admin/buses")}>
-                <Link href="/admin/buses"><Bus /> Buses</Link>
-              </SidebarMenuButton>
+               <Link href="/admin/buses" legacyBehavior passHref>
+                <SidebarMenuButton as="a" isActive={isActive("/admin/buses")}>
+                  <Bus /> Buses
+                </SidebarMenuButton>
+              </Link>
             </SidebarMenuItem>
              <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={isActive("/admin/agencies")}>
-                <Link href="/admin/agencies"><Building /> Agencies</Link>
-              </SidebarMenuButton>
+              <Link href="/admin/agencies" legacyBehavior passHref>
+                <SidebarMenuButton as="a" isActive={isActive("/admin/agencies")}>
+                  <Building /> Agencies
+                </SidebarMenuButton>
+              </Link>
             </SidebarMenuItem>
              <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={isActive("/admin/bookings")}>
-                <Link href="/admin/bookings"><Ticket /> Bookings</Link>
-              </SidebarMenuButton>
+              <Link href="/admin/bookings" legacyBehavior passHref>
+                <SidebarMenuButton as="a" isActive={isActive("/admin/bookings")}>
+                  <Ticket /> Bookings
+                </SidebarMenuButton>
+              </Link>
             </SidebarMenuItem>
              <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={isActive("/admin/reports")}>
-                <Link href="/admin/reports"><BarChart /> Reports</Link>
-              </SidebarMenuButton>
+              <Link href="/admin/reports" legacyBehavior passHref>
+                <SidebarMenuButton as="a" isActive={isActive("/admin/reports")}>
+                  <BarChart /> Reports
+                </SidebarMenuButton>
+              </Link>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
            <SidebarMenu>
              <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={isActive("/admin/settings")}>
-                <Link href="/admin/settings"><Settings /> Settings</Link>
-              </SidebarMenuButton>
+              <Link href="/admin/settings" legacyBehavior passHref>
+                <SidebarMenuButton as="a" isActive={isActive("/admin/settings")}>
+                  <Settings /> Settings
+                </SidebarMenuButton>
+              </Link>
             </SidebarMenuItem>
            </SidebarMenu>
         </SidebarFooter>
@@ -93,7 +107,7 @@ export default function AdminLayout({
       <SidebarInset>
         <header className="flex items-center justify-between p-4 border-b">
             <SidebarTrigger/>
-            <h1 className="text-lg font-semibold capitalize">{pathname.split('/').pop() || 'Dashboard'}</h1>
+            <h1 className="text-lg font-semibold capitalize">{pathname.split('/').pop()?.replace('-', ' ') || 'Dashboard'}</h1>
         </header>
         <main className="p-4">{children}</main>
       </SidebarInset>
