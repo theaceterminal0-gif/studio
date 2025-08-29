@@ -14,9 +14,23 @@ import { Card, CardContent } from "@/components/ui/card";
 import { allSchedules, allRoutes, allBookings } from "@/lib/mock-data";
 import { Badge } from "@/components/ui/badge";
 import type { Booking } from "@/lib/types";
+import { useSearch } from "@/hooks/use-search";
 
 export default function BookingsPage() {
   const [bookings, setBookings] = useState<Booking[]>(allBookings);
+  const { searchQuery } = useSearch();
+
+  const filteredBookings = bookings.filter(booking => {
+    const route = allRoutes.find(r => r.id === booking.routeId);
+    const schedule = allSchedules.find(s => s.id === booking.scheduleId);
+    const lowerCaseQuery = searchQuery.toLowerCase();
+
+    return (
+        booking.passenger.toLowerCase().includes(lowerCaseQuery) ||
+        (route && `${route.from} to ${route.to}`.toLowerCase().includes(lowerCaseQuery)) ||
+        (schedule && schedule.bus.numberPlate.toLowerCase().includes(lowerCaseQuery))
+    );
+  });
 
   return (
       <div className="space-y-4">
@@ -39,7 +53,7 @@ export default function BookingsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {bookings.map((booking) => {
+                {filteredBookings.map((booking) => {
                   const route = allRoutes.find(r => r.id === booking.routeId);
                   const schedule = allSchedules.find(s => s.id === booking.scheduleId);
                   return (
@@ -62,6 +76,11 @@ export default function BookingsPage() {
                 })}
               </TableBody>
             </Table>
+            {filteredBookings.length === 0 && (
+              <div className="text-center p-4 text-muted-foreground">
+                No bookings found matching your search.
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>

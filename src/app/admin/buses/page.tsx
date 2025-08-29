@@ -29,6 +29,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useSearch } from "@/hooks/use-search";
 
 
 const SeatLayoutView = ({ layout }: { layout: Schedule['seatLayout']}) => {
@@ -64,16 +65,28 @@ export default function BusesPage() {
   const [selectedSchedule, setSelectedSchedule] = useState<Schedule | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [routeFilter, setRouteFilter] = useState<string>("all");
+  const { searchQuery } = useSearch();
 
   const openDialog = (schedule: Schedule) => {
     setSelectedSchedule(schedule);
     setIsDialogOpen(true);
   };
   
-  const filteredSchedules = schedules.filter(schedule => {
+  const filteredByRoute = schedules.filter(schedule => {
       if (routeFilter === "all") return true;
       return schedule.routeId === routeFilter;
   });
+
+  const filteredSchedules = filteredByRoute.filter(schedule => {
+      const route = allRoutes.find(r => r.id === schedule.routeId);
+      const lowerCaseQuery = searchQuery.toLowerCase();
+      
+      return (
+        schedule.bus.numberPlate.toLowerCase().includes(lowerCaseQuery) ||
+        (route && `${route.from} to ${route.to}`.toLowerCase().includes(lowerCaseQuery)) ||
+        schedule.operator.name.toLowerCase().includes(lowerCaseQuery)
+      );
+  })
 
   const route = selectedSchedule ? allRoutes.find(r => r.id === selectedSchedule.routeId) : null;
   const totalSeats = selectedSchedule?.seatLayout.layout.flat().filter(s => s === 'seat').length;
@@ -131,7 +144,7 @@ export default function BusesPage() {
         </div>
         {filteredSchedules.length === 0 && (
             <div className="text-center py-16 text-muted-foreground">
-                <p>No schedules found for the selected route.</p>
+                <p>No schedules found for the selected route or search query.</p>
             </div>
         )}
       </div>

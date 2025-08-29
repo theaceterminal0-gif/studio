@@ -35,6 +35,7 @@ import { Label } from "@/components/ui/label";
 import { allSchedules, allOperators as initialOperators } from "@/lib/mock-data";
 import { Badge } from "@/components/ui/badge";
 import type { Operator } from "@/lib/types";
+import { useSearch } from "@/hooks/use-search";
 
 const getAgencyStats = (operators: Operator[]) => {
     return operators.map(op => {
@@ -52,6 +53,7 @@ export default function AgenciesPage() {
   const [agencies, setAgencies] = useState(getAgencyStats(initialOperators));
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [currentAgency, setCurrentAgency] = useState<any | null>(null);
+  const { searchQuery } = useSearch();
 
   const handleAddOrEditAgency = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -90,6 +92,10 @@ export default function AgenciesPage() {
   const handleDeleteAgency = (agencyId: string) => {
     setAgencies(agencies.filter(a => a.id !== agencyId));
   };
+  
+  const filteredAgencies = agencies.filter(agency => 
+    agency.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
     <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -121,7 +127,7 @@ export default function AgenciesPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {agencies.map((agency) => (
+                {filteredAgencies.map((agency) => (
                   <TableRow key={agency.id}>
                     <TableCell className="font-medium">{agency.name}</TableCell>
                     <TableCell>
@@ -154,6 +160,11 @@ export default function AgenciesPage() {
                 ))}
               </TableBody>
             </Table>
+             {filteredAgencies.length === 0 && (
+              <div className="text-center p-4 text-muted-foreground">
+                No agencies found matching your search.
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>

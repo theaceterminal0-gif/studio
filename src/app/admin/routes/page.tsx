@@ -29,16 +29,18 @@ import {
   DialogTrigger,
   DialogClose,
 } from "@/components/ui/dialog";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { allRoutes as initialRoutes } from "@/lib/mock-data";
 import type { Route } from "@/lib/types";
+import { useSearch } from "@/hooks/use-search";
 
 export default function RoutesPage() {
   const [routes, setRoutes] = useState<Route[]>(initialRoutes);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [currentRoute, setCurrentRoute] = useState<Route | null>(null);
+  const { searchQuery } = useSearch();
 
   const handleAddOrEditRoute = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -76,6 +78,10 @@ export default function RoutesPage() {
   const handleDeleteRoute = (routeId: string) => {
     setRoutes(routes.filter(r => r.id !== routeId));
   };
+  
+  const filteredRoutes = routes.filter(route => 
+    `${route.from} to ${route.to}`.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
     <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -104,7 +110,7 @@ export default function RoutesPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {routes.map((route) => (
+                {filteredRoutes.map((route) => (
                   <TableRow key={route.id}>
                     <TableCell className="font-medium">{route.from}</TableCell>
                     <TableCell>{route.to}</TableCell>
@@ -131,6 +137,11 @@ export default function RoutesPage() {
                 ))}
               </TableBody>
             </Table>
+            {filteredRoutes.length === 0 && (
+              <div className="text-center p-4 text-muted-foreground">
+                No routes found matching your search.
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
