@@ -9,12 +9,24 @@ export type SeatLayout = {
   layout: ("seat" | "aisle" | "empty" | "driver" | "door")[][];
 };
 
+export type Operator = {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+};
+
+export type Bus = {
+  numberPlate: string;
+  photoUrl: string;
+  driverName: string;
+};
+
 export type Schedule = {
   id: string;
   routeId: string;
-  operator: {
-    name: string;
-  };
+  operator: Operator;
+  bus: Bus;
   departure: string;
   arrival: string;
   duration: string;
@@ -39,3 +51,13 @@ export type BookingDetails = {
   passengerAge: string;
   passengerGender: string;
 };
+
+export type Booking = {
+  id: string;
+  passenger: string;
+  routeId: string;
+  scheduleId: string;
+  seats: string[];
+  status: 'Confirmed' | 'Pending' | 'Cancelled';
+  date: string;
+}

@@ -2,8 +2,6 @@
 "use client";
 
 import { useState } from "react";
-import { MoreHorizontal } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import {
   Table,
   TableHeader,
@@ -13,19 +11,12 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { Card, CardContent } from "@/components/ui/card";
-import { allSchedules, allRoutes } from "@/lib/mock-data";
+import { allSchedules, allRoutes, allBookings } from "@/lib/mock-data";
 import { Badge } from "@/components/ui/badge";
-
-// Mock bookings for demonstration
-const mockBookings = [
-    { id: 'YS-123', passenger: 'Ramesh Thapa', routeId: 'KTM-PKR', scheduleId: 'S1', seats: ['A1', 'A2'], status: 'Confirmed', date: '2024-07-28' },
-    { id: 'YS-124', passenger: 'Sita Sharma', routeId: 'PKR-KTM', scheduleId: 'S3', seats: ['B3'], status: 'Pending', date: '2024-07-29' },
-    { id: 'YS-125', passenger: 'Hari Bahadur', routeId: 'KTM-CTR', scheduleId: 'S5', seats: ['C1'], status: 'Confirmed', date: '2024-07-28' },
-];
-
+import type { Booking } from "@/lib/types";
 
 export default function BookingsPage() {
-  const [bookings, setBookings] = useState(mockBookings);
+  const [bookings, setBookings] = useState<Booking[]>(allBookings);
 
   return (
       <div className="space-y-4">
@@ -41,6 +32,7 @@ export default function BookingsPage() {
                   <TableHead>Booking ID</TableHead>
                   <TableHead>Passenger</TableHead>
                   <TableHead>Route</TableHead>
+                  <TableHead>Bus Plate</TableHead>
                   <TableHead>Date</TableHead>
                   <TableHead>Seats</TableHead>
                   <TableHead>Status</TableHead>
@@ -49,15 +41,19 @@ export default function BookingsPage() {
               <TableBody>
                 {bookings.map((booking) => {
                   const route = allRoutes.find(r => r.id === booking.routeId);
+                  const schedule = allSchedules.find(s => s.id === booking.scheduleId);
                   return (
                     <TableRow key={booking.id}>
                         <TableCell className="font-medium">{booking.id}</TableCell>
                         <TableCell>{booking.passenger}</TableCell>
                         <TableCell>{route ? `${route.from} to ${route.to}` : 'N/A'}</TableCell>
+                        <TableCell>
+                          <Badge variant="outline">{schedule?.bus.numberPlate}</Badge>
+                        </TableCell>
                         <TableCell>{booking.date}</TableCell>
                         <TableCell>{booking.seats.join(', ')}</TableCell>
                         <TableCell>
-                            <Badge variant={booking.status === 'Confirmed' ? 'default' : 'secondary'}>
+                            <Badge variant={booking.status === 'Confirmed' ? 'default' : (booking.status === 'Pending' ? 'secondary' : 'destructive')}>
                                 {booking.status}
                             </Badge>
                         </TableCell>

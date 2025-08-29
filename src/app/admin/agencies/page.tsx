@@ -32,39 +32,48 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { allSchedules } from "@/lib/mock-data";
+import { allSchedules, allOperators as initialOperators } from "@/lib/mock-data";
 import { Badge } from "@/components/ui/badge";
+import type { Operator } from "@/lib/types";
 
-
-const getUniqueAgencies = () => {
-    const agencies = new Map();
-    allSchedules.forEach(schedule => {
-        if (!agencies.has(schedule.operator.name)) {
-            agencies.set(schedule.operator.name, {
-                name: schedule.operator.name,
-                busCount: 0,
-                routesCount: new Set(),
-            });
-        }
-        const agency = agencies.get(schedule.operator.name);
-        agency.busCount += 1;
-        agency.routesCount.add(schedule.routeId);
+const getAgencyStats = (operators: Operator[]) => {
+    return operators.map(op => {
+        const schedules = allSchedules.filter(s => s.operator.id === op.id);
+        const routeIds = new Set(schedules.map(s => s.routeId));
+        return {
+            ...op,
+            busCount: schedules.length,
+            routesCount: routeIds.size,
+        };
     });
-    return Array.from(agencies.values()).map(agency => ({
-        ...agency,
-        routesCount: agency.routesCount.size
-    }));
 };
 
-
 export default function AgenciesPage() {
-  const [agencies, setAgencies] = useState(getUniqueAgencies());
+  const [agencies, setAgencies] = useState(getAgencyStats(initialOperators));
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [currentAgency, setCurrentAgency] = useState<any | null>(null);
 
   const handleAddOrEditAgency = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // Logic to add/edit agency will go here
+    const formData = new FormData(e.currentTarget);
+    const name = formData.get("name") as string;
+    const phone = formData.get("phone") as string;
+    const email = formData.get("email") as string;
+
+    if (currentAgency) {
+      setAgencies(agencies.map(a => a.id === currentAgency.id ? { ...a, name, phone, email } : a));
+    } else {
+       const newAgency = {
+           id: `OP-${Date.now()}`,
+           name,
+           phone,
+           email,
+           busCount: 0,
+           routesCount: 0,
+       };
+       setAgencies([...agencies, newAgency]);
+    }
+    
     setIsDialogOpen(false);
   };
 
@@ -78,8 +87,8 @@ export default function AgenciesPage() {
     setIsDialogOpen(true);
   }
 
-  const handleDeleteAgency = (agencyName: string) => {
-    // Logic to delete agency
+  const handleDeleteAgency = (agencyId: string) => {
+    setAgencies(agencies.filter(a => a.id !== agencyId));
   };
 
   return (
@@ -102,6 +111,7 @@ export default function AgenciesPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Agency Name</TableHead>
+                  <TableHead>Contact</TableHead>
                   <TableHead>Total Buses</TableHead>
                   <TableHead>Total Routes</TableHead>
                   <TableHead>Status</TableHead>
@@ -112,8 +122,12 @@ export default function AgenciesPage() {
               </TableHeader>
               <TableBody>
                 {agencies.map((agency) => (
-                  <TableRow key={agency.name}>
+                  <TableRow key={agency.id}>
                     <TableCell className="font-medium">{agency.name}</TableCell>
+                    <TableCell>
+                        <div className="text-sm">{agency.email}</div>
+                        <div className="text-xs text-muted-foreground">{agency.phone}</div>
+                    </TableCell>
                     <TableCell>{agency.busCount}</TableCell>
                     <TableCell>{agency.routesCount}</TableCell>
                     <TableCell><Badge>Active</Badge></TableCell>
@@ -130,7 +144,7 @@ export default function AgenciesPage() {
                           <DropdownMenuItem onSelect={() => openDialogForEdit(agency)}>
                             <Pencil className="mr-2 h-4 w-4" /> Edit
                           </DropdownMenuItem>
-                          <DropdownMenuItem onSelect={() => handleDeleteAgency(agency.name)} className="text-destructive">
+                          <DropdownMenuItem onSelect={() => handleDeleteAgency(agency.id)} className="text-destructive">
                             <Trash2 className="mr-2 h-4 w-4" /> Delete
                           </DropdownMenuItem>
                         </DropdownMenuContent>
@@ -158,6 +172,18 @@ export default function AgenciesPage() {
                         Name
                     </Label>
                     <Input id="name" name="name" defaultValue={currentAgency?.name || ""} className="col-span-3" required/>
+                </div>
+                 <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="phone" className="text-right">
+                        Phone
+                    </Label>
+                    <Input id="phone" name="phone" defaultValue={currentAgency?.phone || ""} className="col-span-3" required/>
+                </div>
+                 <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="email" className="text-right">
+                        Email
+                    </Label>
+                    <Input id="email" name="email" type="email" defaultValue={currentAgency?.email || ""} className="col-span-3" required/>
                 </div>
             </div>
             <DialogFooter>
