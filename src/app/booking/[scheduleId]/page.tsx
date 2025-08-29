@@ -1,6 +1,6 @@
 "use client";
 
-import { notFound } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import Link from "next/link";
 import { SeatMap } from "@/components/seat-map";
 import { allSchedules, allRoutes } from "@/lib/mock-data";
@@ -8,11 +8,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 
-type BookingPageProps = {
-  params: { scheduleId: string };
-};
+type BookingPageProps = {};
 
-export default function BookingPage({ params }: BookingPageProps) {
+export default function BookingPage({}: BookingPageProps) {
+  const params = useParams<{ scheduleId: string }>();
   const schedule = allSchedules.find((s) => s.id === params.scheduleId);
   if (!schedule) {
     notFound();
