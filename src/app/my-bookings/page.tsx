@@ -48,23 +48,21 @@ export default function MyBookingsPage() {
                         });
 
                         return (
-                        <Link key={booking.bookingId} href={`/confirmation/${booking.bookingId}?${searchParams.toString()}`} legacyBehavior>
-                            <a className="block">
-                                <Card className="hover:bg-muted/50 transition-colors">
-                                    <CardHeader>
-                                        <CardTitle className="flex items-center gap-2 text-primary">
-                                            <Ticket className="h-6 w-6"/>
-                                            {route.from} to {route.to}
-                                        </CardTitle>
-                                    </CardHeader>
-                                    <CardContent>
-                                        <p><strong>Date:</strong> {new Date(booking.date).toLocaleDateString()}</p>
-                                        <p><strong>Departure:</strong> {schedule.departure}</p>
-                                        <p><strong>Seats:</strong> {booking.preferredSeats.join(', ')}</p>
-                                        <p><strong>Booking ID:</strong> {booking.bookingId}</p>
-                                    </CardContent>
-                                </Card>
-                            </a>
+                        <Link key={booking.bookingId} href={`/confirmation/${booking.bookingId}?${searchParams.toString()}`} className="block">
+                            <Card className="hover:bg-muted/50 transition-colors">
+                                <CardHeader>
+                                    <CardTitle className="flex items-center gap-2 text-primary">
+                                        <Ticket className="h-6 w-6"/>
+                                        {route.from} to {route.to}
+                                    </CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    <p><strong>Date:</strong> {new Date(booking.date).toLocaleDateString()}</p>
+                                    <p><strong>Departure:</strong> {schedule.departure}</p>
+                                    <p><strong>Seats:</strong> {booking.preferredSeats.join(', ')}</p>
+                                    <p><strong>Booking ID:</strong> {booking.bookingId}</p>
+                                </CardContent>
+                            </Card>
                         </Link>
                     )})}
                 </div>
