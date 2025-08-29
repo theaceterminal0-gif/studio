@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
-import { ArrowLeft, Download, Plane } from 'lucide-react';
+import { ArrowLeft, Download, Ticket } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { allSchedules, allRoutes } from '@/lib/mock-data';
 import { cn } from '@/lib/utils';
@@ -26,7 +26,7 @@ const TicketShape = ({ className }: { className?: string }) => (
                     <p className="text-sm text-gray-500">Bus Number</p>
                     <p className="font-bold text-lg">YS-786</p>
                 </div>
-                <Plane className="w-8 h-8 text-gray-400" />
+                <Ticket className="w-8 h-8 text-gray-400" />
             </div>
 
             {/* Route */}
@@ -112,14 +112,14 @@ export default function ConfirmationPage({ params, searchParams }: ConfirmationP
                 </Button>
                 <h1 className="text-xl font-bold">Boarding Pass</h1>
                 <div className="w-10 h-10 rounded-full bg-gray-600 relative overflow-hidden">
-                     <Image src="https://i.pravatar.cc/150?u=a042581f4e29026704d" alt="User" fill objectFit="cover" />
+                     <Image src="https://i.pravatar.cc/150" alt="User" fill objectFit="cover" data-ai-hint="profile picture" />
                 </div>
             </div>
 
             <TicketShape />
 
             <div className="mt-8">
-                 <Button className="w-full h-14 text-lg bg-indigo-600 hover:bg-indigo-700 text-white">
+                 <Button className="w-full h-14 text-lg bg-primary hover:bg-primary/90 text-primary-foreground">
                     <Download className="mr-2"/>
                     Download Ticket
                 </Button>
