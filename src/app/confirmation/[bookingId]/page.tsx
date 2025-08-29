@@ -2,7 +2,7 @@
 "use client";
 
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, useParams, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { ArrowLeft, Download, Ticket } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -10,14 +10,7 @@ import { allSchedules, allRoutes } from '@/lib/mock-data';
 import { cn } from '@/lib/utils';
 import React from 'react';
 
-type ConfirmationPageProps = {
-  params: { bookingId: string };
-  searchParams: {
-    scheduleId?: string;
-    seats?: string;
-    date?: string;
-  };
-};
+type ConfirmationPageProps = {};
 
 const TicketShape = ({ bookingId, schedule, route, preferredSeats, date }: { bookingId: string; schedule: any, route: any, preferredSeats: string[], date: string | null }) => {
     const formattedDate = date ? new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'N/A';
@@ -98,9 +91,14 @@ const TicketShape = ({ bookingId, schedule, route, preferredSeats, date }: { boo
 )};
 
 
-export default function ConfirmationPage({ params, searchParams }: ConfirmationPageProps) {
-  const { bookingId } = params;
-  const { scheduleId, seats, date } = searchParams;
+export default function ConfirmationPage({}: ConfirmationPageProps) {
+  const params = useParams<{ bookingId: string }>();
+  const searchParams = useSearchParams();
+
+  const bookingId = params.bookingId;
+  const scheduleId = searchParams.get('scheduleId');
+  const seats = searchParams.get('seats');
+  const date = searchParams.get('date');
   
   const schedule = allSchedules.find(s => s.id === scheduleId);
   if (!schedule) notFound();
