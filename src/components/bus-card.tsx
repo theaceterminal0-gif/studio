@@ -1,17 +1,17 @@
+
 import Link from "next/link";
 import { Clock } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import type { Schedule, Amenity } from "@/lib/types";
-import { allRoutes } from "@/lib/mock-data";
+import type { ScheduleWithDetails, Amenity } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 
 type BusCardProps = {
-  schedule: Schedule;
+  schedule: ScheduleWithDetails;
 };
 
 export function BusCard({ schedule }: BusCardProps) {
-  const route = allRoutes.find((r) => r.id === schedule.routeId);
+  const route = schedule.route;
 
   return (
     <Card className="overflow-hidden shadow-md transition-shadow hover:shadow-xl">

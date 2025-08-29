@@ -1,8 +1,10 @@
+
 import { SearchForm } from "@/components/search-form";
 import { BusCard } from "@/components/bus-card";
-import { allSchedules, allRoutes } from "@/lib/mock-data";
-import type { Schedule } from "@/lib/types";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { getSchedulesWithDetails } from "@/services/schedules";
+import { getRoutes } from "@/services/routes";
+import type { ScheduleWithDetails } from "@/lib/types";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { TicketPercent, Ticket } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -16,18 +18,17 @@ type HomeProps = {
   };
 };
 
-export default function Home({ searchParams }: HomeProps) {
+export default async function Home({ searchParams }: HomeProps) {
   const { from, to, date } = searchParams;
+  const allRoutes = await getRoutes();
+  const allSchedules = await getSchedulesWithDetails();
 
   const hasSearchParams = from || to || date;
 
-  const searchResults: Schedule[] = hasSearchParams
+  const searchResults: ScheduleWithDetails[] = hasSearchParams
     ? allSchedules.filter((schedule) => {
-        const route = allRoutes.find((r) => r.id === schedule.routeId);
-        if (!route) return false;
-
-        const fromMatch = from ? route.from === from : true;
-        const toMatch = to ? route.to === to : true;
+        const fromMatch = from ? schedule.route.from === from : true;
+        const toMatch = to ? schedule.route.to === to : true;
         // Date matching logic would be here in a real app
         const dateMatch = date ? true : true;
 
@@ -48,7 +49,7 @@ export default function Home({ searchParams }: HomeProps) {
                 </Link>
             </Button>
         </div>
-        <SearchForm />
+        <SearchForm routes={allRoutes} />
       </div>
       <div className="bg-background rounded-t-3xl">
         <div className="container mx-auto px-4 py-8">

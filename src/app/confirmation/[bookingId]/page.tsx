@@ -1,22 +1,23 @@
 
 "use client";
 
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { notFound, useParams, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { ArrowLeft, Download, Ticket } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { allSchedules, allRoutes } from '@/lib/mock-data';
 import { cn } from '@/lib/utils';
-import React, { useEffect } from 'react';
-import { BookingDetails } from '@/lib/types';
+import { BookingDetails, Schedule, Route } from '@/lib/types';
+import { getDoc, doc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { Skeleton } from '@/components/ui/skeleton';
 
-type ConfirmationPageProps = {};
 
 const TicketShape = ({ bookingId, schedule, route, preferredSeats, date, passengerName, passengerAge, passengerGender }: { 
     bookingId: string; 
-    schedule: any, 
-    route: any, 
+    schedule: Schedule, 
+    route: Route, 
     preferredSeats: string[], 
     date: string | null,
     passengerName: string | null,
@@ -34,7 +35,7 @@ const TicketShape = ({ bookingId, schedule, route, preferredSeats, date, passeng
             <div className="flex justify-between items-start pb-4">
                 <div>
                     <p className="text-sm text-gray-500">Bus Number</p>
-                    <p className="font-bold text-lg">YS-786</p>
+                    <p className="font-bold text-lg">{schedule.bus.numberPlate}</p>
                 </div>
                 <Ticket className="w-8 h-8 text-gray-400" />
             </div>
@@ -109,9 +110,13 @@ const TicketShape = ({ bookingId, schedule, route, preferredSeats, date, passeng
 )};
 
 
-export default function ConfirmationPage({}: ConfirmationPageProps) {
+export default function ConfirmationPage() {
   const params = useParams<{ bookingId: string }>();
   const searchParams = useSearchParams();
+  
+  const [schedule, setSchedule] = useState<Schedule | null>(null);
+  const [route, setRoute] = useState<Route | null>(null);
+  const [loading, setLoading] = useState(true);
 
   const bookingId = params.bookingId;
   const scheduleId = searchParams.get('scheduleId');
@@ -120,23 +125,42 @@ export default function ConfirmationPage({}: ConfirmationPageProps) {
   const passengerName = searchParams.get('passengerName');
   const passengerAge = searchParams.get('passengerAge');
   const passengerGender = searchParams.get('passengerGender');
+
+  useEffect(() => {
+    if (scheduleId) {
+      const fetchBookingData = async () => {
+        setLoading(true);
+        const scheduleDocRef = doc(db, "schedules", scheduleId);
+        const scheduleSnap = await getDoc(scheduleDocRef);
+
+        if (scheduleSnap.exists()) {
+          const scheduleData = { id: scheduleSnap.id, ...scheduleSnap.data() } as Schedule;
+          setSchedule(scheduleData);
+
+          const routeDocRef = doc(db, "routes", scheduleData.routeId);
+          const routeSnap = await getDoc(routeDocRef);
+          if (routeSnap.exists()) {
+            setRoute({ id: routeSnap.id, ...routeSnap.data() } as Route);
+          }
+        } else {
+          notFound();
+        }
+        setLoading(false);
+      };
+      fetchBookingData();
+    }
+  }, [scheduleId]);
   
-  const schedule = allSchedules.find(s => s.id === scheduleId);
-  if (!schedule) notFound();
-
-  const route = allRoutes.find(r => r.id === schedule.routeId);
-  if (!route) notFound();
-
   const preferredSeats = seats?.split(',') || [];
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const newBooking: BookingDetails = {
-        bookingId,
-        schedule,
-        route,
+    if (typeof window !== 'undefined' && schedule && route) {
+      const newBooking: Omit<BookingDetails, 'bookingId'> & { bookingId?: string } = {
+        bookingId: bookingId,
+        schedule: schedule,
+        route: route,
         date: date || new Date().toISOString(),
-        preferredSeats,
+        preferredSeats: preferredSeats,
         passengerName: passengerName || 'N/A',
         passengerAge: passengerAge || 'N/A',
         passengerGender: passengerGender || 'N/A',
@@ -148,9 +172,9 @@ export default function ConfirmationPage({}: ConfirmationPageProps) {
       const existingBookingIndex = storedBookings.findIndex(b => b.bookingId === newBooking.bookingId);
 
       if (existingBookingIndex > -1) {
-        storedBookings[existingBookingIndex] = newBooking;
+        storedBookings[existingBookingIndex] = newBooking as BookingDetails;
       } else {
-        storedBookings.push(newBooking);
+        storedBookings.push(newBooking as BookingDetails);
       }
       
       localStorage.setItem('myBookings', JSON.stringify(storedBookings));
@@ -160,6 +184,20 @@ export default function ConfirmationPage({}: ConfirmationPageProps) {
 
   const handleDownload = () => {
       window.print();
+  }
+
+  if (loading) {
+      return (
+        <div className="bg-gray-900 min-h-screen p-4 flex flex-col justify-center items-center">
+            <div className="w-full max-w-sm mx-auto">
+                <Skeleton className="h-96 w-full" />
+            </div>
+        </div>
+      )
+  }
+
+  if (!schedule || !route) {
+      notFound();
   }
 
   return (

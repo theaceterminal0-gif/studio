@@ -1,22 +1,64 @@
+
 "use client";
 
+import { useState, useEffect } from "react";
 import { notFound, useParams } from "next/navigation";
 import Link from "next/link";
 import { SeatMap } from "@/components/seat-map";
-import { allSchedules, allRoutes } from "@/lib/mock-data";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
+import { getDoc, doc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import type { Schedule, Route } from "@/lib/types";
+import { Skeleton } from "@/components/ui/skeleton";
 
-type BookingPageProps = {};
-
-export default function BookingPage({}: BookingPageProps) {
+export default function BookingPage() {
   const params = useParams<{ scheduleId: string }>();
-  const schedule = allSchedules.find((s) => s.id === params.scheduleId);
+  const [schedule, setSchedule] = useState<Schedule | null>(null);
+  const [route, setRoute] = useState<Route | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (params.scheduleId) {
+      const fetchSchedule = async () => {
+        setLoading(true);
+        const scheduleDocRef = doc(db, "schedules", params.scheduleId);
+        const scheduleSnap = await getDoc(scheduleDocRef);
+
+        if (scheduleSnap.exists()) {
+          const scheduleData = { id: scheduleSnap.id, ...scheduleSnap.data() } as Schedule;
+          setSchedule(scheduleData);
+
+          const routeDocRef = doc(db, "routes", scheduleData.routeId);
+          const routeSnap = await getDoc(routeDocRef);
+          if (routeSnap.exists()) {
+            setRoute({ id: routeSnap.id, ...routeSnap.data() } as Route);
+          }
+
+        } else {
+          notFound();
+        }
+        setLoading(false);
+      };
+      fetchSchedule();
+    }
+  }, [params.scheduleId]);
+
+  if (loading) {
+      return (
+          <div className="container mx-auto px-4 py-8">
+              <div className="mx-auto max-w-md">
+                <Skeleton className="h-8 w-48 mb-4" />
+                <Skeleton className="w-full h-[500px]" />
+              </div>
+          </div>
+      )
+  }
+
   if (!schedule) {
     notFound();
   }
-  const route = allRoutes.find((r) => r.id === schedule.routeId);
 
   return (
     <div className="container mx-auto px-4 py-8">

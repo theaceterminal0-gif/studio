@@ -1,8 +1,11 @@
+
 "use server";
 
 import { redirect } from "next/navigation";
 import { automateBookingRequestMessaging } from "@/ai/flows/automated-booking-request-messaging";
-import { allSchedules, allRoutes } from "./mock-data";
+import { getDoc, doc, addDoc, collection } from "firebase/firestore";
+import { db } from "./firebase";
+import type { Schedule, Route } from "./types";
 
 export async function createBookingRequest(formData: FormData) {
   const scheduleId = formData.get("scheduleId") as string;
@@ -16,27 +19,29 @@ export async function createBookingRequest(formData: FormData) {
   const passengerGender = formData.get("passengerGender") as string;
   const passengerEmail = formData.get("passengerEmail") as string;
 
-  const schedule = allSchedules.find((s) => s.id === scheduleId);
-  if (!schedule) {
+  const scheduleDoc = await getDoc(doc(db, "schedules", scheduleId));
+  if (!scheduleDoc.exists()) {
     throw new Error("Schedule not found");
   }
+  const schedule = { id: scheduleDoc.id, ...scheduleDoc.data() } as Schedule;
 
-  const route = allRoutes.find((r) => r.id === schedule.routeId);
-  if (!route) {
+  const routeDoc = await getDoc(doc(db, "routes", schedule.routeId));
+  if (!routeDoc.exists()) {
     throw new Error("Route not found");
   }
+  const route = { id: routeDoc.id, ...routeDoc.data() } as Route;
 
   const preferredSeats = preferredSeatsStr.split(",");
   
   const aiInput = {
-    agencyId: schedule.operator.name.replace(/\s+/g, '-').toLowerCase(),
+    agencyId: schedule.operatorId,
     route: `${route.from} to ${route.to}`,
     date: date,
     time: schedule.departure,
     passengerName: passengerName,
     passengerPhone: passengerPhone,
     preferredSeats: preferredSeats,
-    amountPaid: schedule.price,
+    amountPaid: schedule.price * preferredSeats.length,
   };
 
   try {
@@ -50,8 +55,18 @@ export async function createBookingRequest(formData: FormData) {
     // Handle error, maybe show a message to the user
   }
 
-  // Simulate creating a booking request in the database
+  // Create a real booking request in the database
   const bookingId = `YS-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+  const newBooking = {
+      id: bookingId,
+      passenger: passengerName,
+      routeId: schedule.routeId,
+      scheduleId: schedule.id,
+      seats: preferredSeats,
+      status: "Pending", // Or based on payment status
+      date: date
+  };
+  await addDoc(collection(db, "bookings"), newBooking);
 
   const searchParams = new URLSearchParams({
     scheduleId,

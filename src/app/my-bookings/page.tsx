@@ -7,7 +7,7 @@ import { ArrowLeft, Ticket } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { BookingDetails } from '@/lib/types';
-import { allRoutes, allSchedules } from '@/lib/mock-data';
+
 
 export default function MyBookingsPage() {
     const [bookings, setBookings] = useState<BookingDetails[]>([]);
@@ -34,12 +34,10 @@ export default function MyBookingsPage() {
             {bookings.length > 0 ? (
                 <div className="space-y-4">
                     {bookings.map((booking) => {
-                        const route = allRoutes.find(r => r.id === booking.schedule.routeId);
-                        const schedule = allSchedules.find(s => s.id === booking.schedule.id);
-                        if (!route || !schedule) return null;
+                        if (!booking.route || !booking.schedule) return null;
 
                         const searchParams = new URLSearchParams({
-                            scheduleId: schedule.id,
+                            scheduleId: booking.schedule.id,
                             seats: booking.preferredSeats.join(','),
                             date: booking.date,
                             passengerName: booking.passengerName,
@@ -53,12 +51,12 @@ export default function MyBookingsPage() {
                                 <CardHeader>
                                     <CardTitle className="flex items-center gap-2 text-primary">
                                         <Ticket className="h-6 w-6"/>
-                                        {route.from} to {route.to}
+                                        {booking.route.from} to {booking.route.to}
                                     </CardTitle>
                                 </CardHeader>
                                 <CardContent>
                                     <p><strong>Date:</strong> {new Date(booking.date).toLocaleDateString()}</p>
-                                    <p><strong>Departure:</strong> {schedule.departure}</p>
+                                    <p><strong>Departure:</strong> {booking.schedule.departure}</p>
                                     <p><strong>Seats:</strong> {booking.preferredSeats.join(', ')}</p>
                                     <p><strong>Booking ID:</strong> {booking.bookingId}</p>
                                 </CardContent>

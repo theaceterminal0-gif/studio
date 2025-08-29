@@ -1,10 +1,10 @@
+
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { notFound, useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
-import { allSchedules, allRoutes } from "@/lib/mock-data";
 import { createBookingRequest } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,6 +21,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { cn } from "@/lib/utils";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import type { Schedule, Route } from "@/lib/types";
+import { Skeleton } from "@/components/ui/skeleton";
+
 
 const EsewaLogo = () => (
   <svg
@@ -56,22 +61,53 @@ const MobileBankingIcon = () => (
   </svg>
 );
 
-type PaymentPageProps = {};
 
-export default function PaymentPage({}: PaymentPageProps) {
+export default function PaymentPage() {
   const params = useParams<{ scheduleId: string }>();
   const searchParams = useSearchParams();
+  const [schedule, setSchedule] = useState<Schedule | null>(null);
+  const [loading, setLoading] = useState(true);
+
   const [selectedPayment, setSelectedPayment] = useState("esewa");
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const schedule = allSchedules.find((s) => s.id === params.scheduleId);
+  
   const preferredSeats = searchParams.get("seats")?.split(",") || [];
+
+  useEffect(() => {
+    if (params.scheduleId) {
+      const fetchSchedule = async () => {
+        setLoading(true);
+        const scheduleDocRef = doc(db, "schedules", params.scheduleId);
+        const scheduleSnap = await getDoc(scheduleDocRef);
+        if (scheduleSnap.exists()) {
+          setSchedule({ id: scheduleSnap.id, ...scheduleSnap.data() } as Schedule);
+        } else {
+          notFound();
+        }
+        setLoading(false);
+      };
+      fetchSchedule();
+    }
+  }, [params.scheduleId]);
+
+  if (loading) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="mx-auto max-w-md space-y-6">
+          <Skeleton className="h-8 w-32 mb-4" />
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-48 w-full" />
+        </div>
+      </div>
+    );
+  }
 
   if (!schedule || preferredSeats.length === 0) {
     notFound();
   }
-  const totalCost = preferredSeats.length * schedule.price;
 
-  const route = allRoutes.find((r) => r.id === schedule.routeId);
+  const totalCost = preferredSeats.length * schedule.price;
   const seatsParam = searchParams.get("seats");
 
   return (

@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -21,16 +22,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
-import { allRoutes } from "@/lib/mock-data";
+import type { Route } from "@/lib/types";
 
-export function SearchForm() {
+export function SearchForm({ routes }: { routes: Route[]}) {
   const router = useRouter();
   const [from, setFrom] = React.useState<string | undefined>("Nepalgunj");
   const [to, setTo] = React.useState<string | undefined>("Kathmandu");
   const [date, setDate] = React.useState<Date | undefined>(new Date("2019-04-21"));
 
   const uniqueLocations = Array.from(
-    new Set(allRoutes.flatMap((r) => [r.from, r.to]))
+    new Set(routes.flatMap((r) => [r.from, r.to]))
   ).sort();
 
   const handleSearch = (e: React.FormEvent) => {
