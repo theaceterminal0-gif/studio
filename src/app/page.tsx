@@ -5,10 +5,9 @@ import { getSchedulesWithDetails } from "@/services/schedules";
 import { getRoutes } from "@/services/routes";
 import type { ScheduleWithDetails } from "@/lib/types";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
-import { TicketPercent, Ticket } from "lucide-react";
+import { TicketPercent } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { MainHeader } from "@/components/layout/main-header";
 
 type HomeProps = {
   searchParams: {
@@ -21,8 +20,13 @@ type HomeProps = {
 export default async function Home({ searchParams }: HomeProps) {
   const { from, to, date } = searchParams;
   const allRoutes = await getRoutes();
-  const allSchedules = await getSchedulesWithDetails();
+  let allSchedules: ScheduleWithDetails[] = [];
 
+  // Prevent fetch if no search params to improve initial load
+  if (from || to || date) {
+    allSchedules = await getSchedulesWithDetails();
+  }
+  
   const hasSearchParams = from || to || date;
 
   const searchResults: ScheduleWithDetails[] = hasSearchParams
@@ -40,16 +44,10 @@ export default async function Home({ searchParams }: HomeProps) {
     <main>
       <div className="bg-primary">
         <div className="container mx-auto px-4 pt-4 pb-8">
-          <div className="flex justify-between items-center mb-4">
-              <h1 className="text-2xl font-bold text-primary-foreground">
-              Search Bus
-              </h1>
-              <Button variant="ghost" size="icon" asChild>
-                  <Link href="/my-bookings">
-                      <Ticket className="h-6 w-6 text-primary-foreground" />
-                  </Link>
-              </Button>
-          </div>
+          <MainHeader />
+          <h1 className="text-2xl font-bold text-primary-foreground mt-4">
+            Search Bus
+          </h1>
           <SearchForm routes={allRoutes} />
         </div>
       </div>

@@ -2,14 +2,12 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Armchair, Star, User, Users, Smile, Frown } from "lucide-react";
+import { Armchair, Star, User } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import type { Schedule } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { Separator } from "./ui/separator";
 
@@ -34,14 +32,12 @@ const SteeringWheelIcon = () => (
   </svg>
 );
 
-const bookedSeats = ["18", "19", "20", "6", "7", "9", "10"];
-const womenSeats = ["1", "2"];
-const elderlySeats = ["3", "4"];
-
 export function SeatMap({ schedule }: { schedule: Schedule }) {
   const [selectedSeats, setSelectedSeats] = useState<string[]>([]);
   const router = useRouter();
   const { toast } = useToast();
+
+  const bookedSeats = schedule.bookedSeats || [];
 
   const handleSeatClick = (seatId: string) => {
     if (bookedSeats.includes(seatId)) return;
@@ -74,12 +70,7 @@ export function SeatMap({ schedule }: { schedule: Schedule }) {
         const seatId = seatCounter.toString();
         const isSelected = selectedSeats.includes(seatId);
         const isBooked = bookedSeats.includes(seatId);
-        const isWomen = womenSeats.includes(seatId);
-        const isElderly = elderlySeats.includes(seatId);
         const isWindow = colIndex === 0 || colIndex === schedule.seatLayout.cols - 1;
-
-        let seatIcon = <Armchair className="w-6 h-6" />;
-        if (isElderly) seatIcon = <Smile className="w-6 h-6" />;
 
         return (
           <button
@@ -91,24 +82,12 @@ export function SeatMap({ schedule }: { schedule: Schedule }) {
                 ? "text-muted-foreground/50 bg-secondary/30 cursor-not-allowed"
                 : "hover:bg-muted",
               isSelected && "bg-primary text-primary-foreground",
-              !isSelected &&
-                !isBooked &&
-                isWomen &&
-                "text-pink-600 bg-pink-100",
-              !isSelected &&
-                !isBooked &&
-                isElderly &&
-                "text-amber-600 bg-amber-100",
-              !isSelected &&
-                !isBooked &&
-                !isWomen &&
-                !isElderly &&
-                "text-green-600 bg-green-100"
+              !isSelected && !isBooked && "text-green-600 bg-green-100"
             )}
             disabled={isBooked}
           >
             {isWindow && !isBooked && <Star className="w-3 h-3 absolute top-0 right-0 text-yellow-400 fill-yellow-400" />}
-            {seatIcon}
+            <Armchair className="w-6 h-6" />
             <span className="mt-1">{seatId}</span>
           </button>
         );
@@ -150,14 +129,6 @@ export function SeatMap({ schedule }: { schedule: Schedule }) {
              <div className="flex items-center gap-2">
                 <div className="h-5 w-5 rounded-md bg-secondary/30 flex items-center justify-center"><Armchair className="w-4 h-4 text-muted-foreground/50"/></div>
                 <span>Booked</span>
-            </div>
-            <div className="flex items-center gap-2">
-                <div className="h-5 w-5 rounded-md bg-pink-100 flex items-center justify-center"><Armchair className="w-4 h-4 text-pink-600"/></div>
-                <span>Women</span>
-            </div>
-             <div className="flex items-center gap-2">
-                <div className="h-5 w-5 rounded-md bg-amber-100 flex items-center justify-center"><Smile className="w-4 h-4 text-amber-600"/></div>
-                <span>Elderly</span>
             </div>
             <div className="flex items-center gap-2">
                 <Star className="w-5 h-5 text-yellow-400 fill-yellow-400"/>

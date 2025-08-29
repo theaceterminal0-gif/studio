@@ -11,9 +11,11 @@ import {
   orderBy,
   writeBatch,
 } from "firebase/firestore";
-import type { Booking, Route, Schedule, BookingWithDetails } from "@/lib/types";
+import type { Booking, Route, Schedule, Operator, BookingWithDetails, ScheduleWithDetails } from "@/lib/types";
 import { allBookings as mockBookings } from "@/lib/mock-data";
 
+// Note: Seeding bookings is tricky due to dependencies.
+// This is a placeholder and might not align perfectly with dynamic schedule/route IDs.
 async function seedBookings() {
     const bookingsCol = collection(db, "bookings");
     const snapshot = await getDocs(bookingsCol);
@@ -22,7 +24,7 @@ async function seedBookings() {
         const batch = writeBatch(db);
         mockBookings.forEach(booking => {
             const docRef = doc(collection(db, "bookings"));
-            batch.set(docRef, booking);
+            batch.set(docRef, {...booking, userId: 'mockUserId'}); // Add a mock user ID
         });
         await batch.commit();
         console.log("Bookings seeding complete.");
@@ -30,7 +32,7 @@ async function seedBookings() {
 }
 
 export async function getBookings(): Promise<Booking[]> {
-  await seedBookings();
+  // await seedBookings(); // Seeding is disabled for bookings to avoid conflicts
 
   const bookingsCol = collection(db, "bookings");
   const q = query(bookingsCol, orderBy("date", "desc"));
@@ -48,7 +50,7 @@ export async function getBookingsWithDetails(): Promise<BookingWithDetails[]> {
     const bookingsWithDetails = await Promise.all(
         bookings.map(async (booking) => {
             let route: Route | undefined;
-            let schedule: Schedule | undefined;
+            let schedule: ScheduleWithDetails | undefined;
 
             if (booking.routeId) {
                 const routeDoc = await getDoc(doc(db, "routes", booking.routeId));
@@ -60,7 +62,12 @@ export async function getBookingsWithDetails(): Promise<BookingWithDetails[]> {
             if (booking.scheduleId) {
                 const scheduleDoc = await getDoc(doc(db, "schedules", booking.scheduleId));
                  if (scheduleDoc.exists()) {
-                    schedule = { id: scheduleDoc.id, ...scheduleDoc.data() } as Schedule;
+                    const scheduleData = { id: scheduleDoc.id, ...scheduleDoc.data() } as Schedule;
+                    
+                    const operatorDoc = await getDoc(doc(db, "agencies", scheduleData.operatorId));
+                    const operator = operatorDoc.exists() ? { id: operatorDoc.id, ...operatorDoc.data() } as Operator : undefined;
+                    
+                    schedule = { ...scheduleData, route: route!, operator: operator! };
                 }
             }
 

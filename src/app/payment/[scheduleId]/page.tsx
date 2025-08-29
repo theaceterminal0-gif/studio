@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { notFound, useParams, useSearchParams } from "next/navigation";
+import { notFound, useParams, useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { createBookingRequest } from "@/lib/actions";
@@ -23,8 +23,10 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { cn } from "@/lib/utils";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import type { Schedule, Route } from "@/lib/types";
+import type { Schedule } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAuth } from "@/components/auth-provider";
+import { useToast } from "@/hooks/use-toast";
 
 
 const EsewaLogo = () => (
@@ -65,6 +67,10 @@ const MobileBankingIcon = () => (
 export default function PaymentPage() {
   const params = useParams<{ scheduleId: string }>();
   const searchParams = useSearchParams();
+  const router = useRouter();
+  const { user } = useAuth();
+  const { toast } = useToast();
+  
   const [schedule, setSchedule] = useState<Schedule | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -74,6 +80,12 @@ export default function PaymentPage() {
   const preferredSeats = searchParams.get("seats")?.split(",") || [];
 
   useEffect(() => {
+    if (!user) {
+        toast({ title: "Please Login", description: "You need to be logged in to book a ticket.", variant: "destructive"});
+        router.push(`/login?redirect=/payment/${params.scheduleId}?${searchParams.toString()}`);
+        return;
+    }
+
     if (params.scheduleId) {
       const fetchSchedule = async () => {
         setLoading(true);
@@ -88,7 +100,7 @@ export default function PaymentPage() {
       };
       fetchSchedule();
     }
-  }, [params.scheduleId]);
+  }, [params.scheduleId, user, router, toast, searchParams]);
 
   if (loading) {
     return (
@@ -212,6 +224,7 @@ export default function PaymentPage() {
                           id="passengerName"
                           name="passengerName"
                           placeholder="Enter your full name"
+                          defaultValue={user?.displayName || ''}
                           required
                         />
                       </div>
@@ -252,6 +265,7 @@ export default function PaymentPage() {
                           id="passengerPhone"
                           name="passengerPhone"
                           placeholder="Enter your phone number"
+                          defaultValue={user?.phoneNumber || ''}
                           required
                         />
                       </div>
@@ -273,8 +287,8 @@ export default function PaymentPage() {
                     />
                      <input
                       type="hidden"
-                      name="passengerEmail"
-                      value="john.doe@example.com"
+                      name="userId"
+                      value={user?.uid || ""}
                     />
 
                     <DialogFooter className="mt-6">

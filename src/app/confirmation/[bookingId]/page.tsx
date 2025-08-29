@@ -8,7 +8,7 @@ import Image from 'next/image';
 import { ArrowLeft, Download, Ticket } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { BookingDetails, Schedule, Route } from '@/lib/types';
+import { ScheduleWithDetails, Route } from '@/lib/types';
 import { getDoc, doc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -16,7 +16,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 const TicketShape = ({ bookingId, schedule, route, preferredSeats, date, passengerName, passengerAge, passengerGender }: { 
     bookingId: string; 
-    schedule: Schedule, 
+    schedule: ScheduleWithDetails, 
     route: Route, 
     preferredSeats: string[], 
     date: string | null,
@@ -37,7 +37,10 @@ const TicketShape = ({ bookingId, schedule, route, preferredSeats, date, passeng
                     <p className="text-sm text-gray-500">Bus Number</p>
                     <p className="font-bold text-lg">{schedule.bus.numberPlate}</p>
                 </div>
-                <Ticket className="w-8 h-8 text-gray-400" />
+                 <div className='text-right'>
+                    <p className="text-sm text-gray-500">Operated By</p>
+                    <p className="font-bold text-lg">{schedule.operator.name}</p>
+                </div>
             </div>
 
             {/* Route */}
@@ -114,7 +117,7 @@ export default function ConfirmationPage() {
   const params = useParams<{ bookingId: string }>();
   const searchParams = useSearchParams();
   
-  const [schedule, setSchedule] = useState<Schedule | null>(null);
+  const [schedule, setSchedule] = useState<ScheduleWithDetails | null>(null);
   const [route, setRoute] = useState<Route | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -134,13 +137,19 @@ export default function ConfirmationPage() {
         const scheduleSnap = await getDoc(scheduleDocRef);
 
         if (scheduleSnap.exists()) {
-          const scheduleData = { id: scheduleSnap.id, ...scheduleSnap.data() } as Schedule;
-          setSchedule(scheduleData);
-
+          const scheduleData = { id: scheduleSnap.id, ...scheduleSnap.data() } as ScheduleWithDetails;
+          
           const routeDocRef = doc(db, "routes", scheduleData.routeId);
           const routeSnap = await getDoc(routeDocRef);
-          if (routeSnap.exists()) {
+          
+          const operatorDocRef = doc(db, 'agencies', scheduleData.operatorId);
+          const operatorSnap = await getDoc(operatorDocRef);
+
+          if (routeSnap.exists() && operatorSnap.exists()) {
             setRoute({ id: routeSnap.id, ...routeSnap.data() } as Route);
+            scheduleData.route = { id: routeSnap.id, ...routeSnap.data() } as Route;
+            scheduleData.operator = { id: operatorSnap.id, ...operatorSnap.data() };
+            setSchedule(scheduleData);
           }
         } else {
           notFound();
@@ -152,35 +161,6 @@ export default function ConfirmationPage() {
   }, [scheduleId]);
   
   const preferredSeats = seats?.split(',') || [];
-
-  useEffect(() => {
-    if (typeof window !== 'undefined' && schedule && route) {
-      const newBooking: Omit<BookingDetails, 'bookingId'> & { bookingId?: string } = {
-        bookingId: bookingId,
-        schedule: schedule,
-        route: route,
-        date: date || new Date().toISOString(),
-        preferredSeats: preferredSeats,
-        passengerName: passengerName || 'N/A',
-        passengerAge: passengerAge || 'N/A',
-        passengerGender: passengerGender || 'N/A',
-      };
-      
-      const storedBookingsRaw = localStorage.getItem('myBookings');
-      const storedBookings: BookingDetails[] = storedBookingsRaw ? JSON.parse(storedBookingsRaw) : [];
-
-      const existingBookingIndex = storedBookings.findIndex(b => b.bookingId === newBooking.bookingId);
-
-      if (existingBookingIndex > -1) {
-        storedBookings[existingBookingIndex] = newBooking as BookingDetails;
-      } else {
-        storedBookings.push(newBooking as BookingDetails);
-      }
-      
-      localStorage.setItem('myBookings', JSON.stringify(storedBookings));
-    }
-  }, [bookingId, schedule, route, date, preferredSeats, passengerName, passengerAge, passengerGender]);
-
 
   const handleDownload = () => {
       window.print();

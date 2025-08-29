@@ -33,6 +33,7 @@ export type Schedule = {
   price: number;
   amenities: Amenity[];
   seatLayout: SeatLayout;
+  bookedSeats?: string[];
 };
 
 // This is a helper type for displaying schedule info with populated data
@@ -60,6 +61,7 @@ export type BookingDetails = {
 
 export type Booking = {
   id: string;
+  userId: string;
   passenger: string;
   routeId: string;
   scheduleId: string;
@@ -70,5 +72,5 @@ export type Booking = {
 
 export type BookingWithDetails = Booking & {
   route?: Route;
-  schedule?: Schedule;
+  schedule?: ScheduleWithDetails;
 }
