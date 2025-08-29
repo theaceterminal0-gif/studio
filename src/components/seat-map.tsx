@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Armchair, Star, User, Users, Woman, PersonStanding } from "lucide-react";
+import { Armchair, Star, User, Users, Frown, Smile } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import type { Schedule } from "@/lib/types";
@@ -66,8 +66,8 @@ export function SeatMap({ schedule }: { schedule: Schedule }) {
         const isWindow = colIndex === 0 || colIndex === schedule.seatLayout.cols - 1;
 
         let seatIcon = <Armchair className="w-6 h-6" />;
-        if (isWomen) seatIcon = <Woman className="w-6 h-6" />;
-        if (isElderly) seatIcon = <PersonStanding className="w-6 h-6" />;
+        if (isWomen) seatIcon = <Frown className="w-6 h-6" />;
+        if (isElderly) seatIcon = <Smile className="w-6 h-6" />;
 
         return (
           <button
@@ -129,11 +129,11 @@ export function SeatMap({ schedule }: { schedule: Schedule }) {
                 <span>Booked</span>
             </div>
             <div className="flex items-center gap-2">
-                <div className="h-5 w-5 rounded-md bg-pink-100 flex items-center justify-center"><Woman className="w-4 h-4 text-pink-600"/></div>
+                <div className="h-5 w-5 rounded-md bg-pink-100 flex items-center justify-center"><Frown className="w-4 h-4 text-pink-600"/></div>
                 <span>Women</span>
             </div>
              <div className="flex items-center gap-2">
-                <div className="h-5 w-5 rounded-md bg-amber-100 flex items-center justify-center"><PersonStanding className="w-4 h-4 text-amber-600"/></div>
+                <div className="h-5 w-5 rounded-md bg-amber-100 flex items-center justify-center"><Smile className="w-4 h-4 text-amber-600"/></div>
                 <span>Elderly</span>
             </div>
             <div className="flex items-center gap-2">
