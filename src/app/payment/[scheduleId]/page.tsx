@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { notFound } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { allSchedules, allRoutes } from "@/lib/mock-data";
@@ -11,11 +11,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 type PaymentPageProps = {
-  params: { scheduleId: string };
   searchParams: { seats?: string };
 };
 
-export default function PaymentPage({ params, searchParams }: PaymentPageProps) {
+export default function PaymentPage({ searchParams }: PaymentPageProps) {
+  const params = useParams<{ scheduleId: string }>();
   const [selectedPayment, setSelectedPayment] = useState("esewa");
   const schedule = allSchedules.find((s) => s.id === params.scheduleId);
   const preferredSeats = searchParams.seats?.split(",") || [];
