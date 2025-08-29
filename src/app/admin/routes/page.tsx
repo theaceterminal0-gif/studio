@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { PlusCircle, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -32,37 +32,68 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { allRoutes as initialRoutes } from "@/lib/mock-data";
+import { getRoutes, addRoute, updateRoute, deleteRoute as deleteRouteFromDb } from "@/services/routes";
 import type { Route } from "@/lib/types";
 import { useSearch } from "@/hooks/use-search";
+import { useToast } from "@/hooks/use-toast";
 
 export default function RoutesPage() {
-  const [routes, setRoutes] = useState<Route[]>(initialRoutes);
+  const [routes, setRoutes] = useState<Route[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [currentRoute, setCurrentRoute] = useState<Route | null>(null);
   const { searchQuery } = useSearch();
+  const { toast } = useToast();
 
-  const handleAddOrEditRoute = (e: React.FormEvent<HTMLFormElement>) => {
+  useEffect(() => {
+    fetchRoutes();
+  }, []);
+
+  const fetchRoutes = async () => {
+    setIsLoading(true);
+    try {
+      const fetchedRoutes = await getRoutes();
+      setRoutes(fetchedRoutes);
+    } catch (error) {
+      console.error("Failed to fetch routes:", error);
+      toast({
+        title: "Error fetching routes",
+        description: "Could not load routes from the database.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleAddOrEditRoute = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const formData = new FormData(e.currentTarget);
+    const formData = new new FormData(e.currentTarget);
     const from = formData.get("from") as string;
     const to = formData.get("to") as string;
     
-    if (currentRoute) {
-      // Edit existing route
-      setRoutes(routes.map(r => r.id === currentRoute.id ? { ...r, from, to } : r));
-    } else {
-      // Add new route
-      const newRoute: Route = {
-        id: `${from.substring(0,3).toUpperCase()}-${to.substring(0,3).toUpperCase()}-${Math.random().toString(36).substr(2, 5)}`,
-        from,
-        to,
-      };
-      setRoutes([newRoute, ...routes]);
+    if (!from || !to) {
+        toast({ title: "Validation Error", description: "All fields are required.", variant: "destructive" });
+        return;
+    }
+    
+    setIsDialogOpen(false);
+
+    try {
+        if (currentRoute) {
+            await updateRoute(currentRoute.id, { from, to });
+            toast({ title: "Success", description: "Route updated successfully." });
+        } else {
+            await addRoute({ from, to });
+            toast({ title: "Success", description: "Route added successfully." });
+        }
+        fetchRoutes(); // Re-fetch routes to show the latest data
+    } catch (error) {
+        console.error("Failed to save route:", error);
+        toast({ title: "Error", description: "Could not save the route.", variant: "destructive" });
     }
     
     setCurrentRoute(null);
-    setIsDialogOpen(false);
   };
 
   const openDialogForEdit = (route: Route) => {
@@ -75,8 +106,16 @@ export default function RoutesPage() {
     setIsDialogOpen(true);
   }
 
-  const handleDeleteRoute = (routeId: string) => {
-    setRoutes(routes.filter(r => r.id !== routeId));
+  const handleDeleteRoute = async (routeId: string) => {
+      if (!confirm("Are you sure you want to delete this route? This action cannot be undone.")) return;
+      try {
+          await deleteRouteFromDb(routeId);
+          toast({ title: "Success", description: "Route deleted successfully."});
+          fetchRoutes();
+      } catch (error) {
+          console.error("Failed to delete route:", error);
+          toast({ title: "Error", description: "Could not delete the route.", variant: "destructive" });
+      }
   };
   
   const filteredRoutes = routes.filter(route => 
@@ -110,38 +149,45 @@ export default function RoutesPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredRoutes.map((route) => (
-                  <TableRow key={route.id}>
-                    <TableCell className="font-medium">{route.from}</TableCell>
-                    <TableCell>{route.to}</TableCell>
-                    <TableCell>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button aria-haspopup="true" size="icon" variant="ghost">
-                            <MoreHorizontal className="h-4 w-4" />
-                            <span className="sr-only">Toggle menu</span>
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                          <DropdownMenuItem onSelect={() => openDialogForEdit(route)}>
-                            <Pencil className="mr-2 h-4 w-4" /> Edit
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onSelect={() => handleDeleteRoute(route.id)} className="text-destructive">
-                            <Trash2 className="mr-2 h-4 w-4" /> Delete
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {isLoading ? (
+                    <TableRow>
+                        <TableCell colSpan={3} className="text-center">Loading routes...</TableCell>
+                    </TableRow>
+                ) : filteredRoutes.length > 0 ? (
+                  filteredRoutes.map((route) => (
+                    <TableRow key={route.id}>
+                        <TableCell className="font-medium">{route.from}</TableCell>
+                        <TableCell>{route.to}</TableCell>
+                        <TableCell>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                            <Button aria-haspopup="true" size="icon" variant="ghost">
+                                <MoreHorizontal className="h-4 w-4" />
+                                <span className="sr-only">Toggle menu</span>
+                            </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                            <DropdownMenuItem onSelect={() => openDialogForEdit(route)}>
+                                <Pencil className="mr-2 h-4 w-4" /> Edit
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => handleDeleteRoute(route.id)} className="text-destructive">
+                                <Trash2 className="mr-2 h-4 w-4" /> Delete
+                            </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                        </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                    <TableRow>
+                        <TableCell colSpan={3} className="text-center p-4 text-muted-foreground">
+                            No routes found. {searchQuery && "Try a different search."}
+                        </TableCell>
+                    </TableRow>
+                )}
               </TableBody>
             </Table>
-            {filteredRoutes.length === 0 && (
-              <div className="text-center p-4 text-muted-foreground">
-                No routes found matching your search.
-              </div>
-            )}
           </CardContent>
         </Card>
       </div>
