@@ -28,6 +28,8 @@ import type { Schedule } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
 
 const SeatLayoutView = ({ layout }: { layout: Schedule['seatLayout']}) => {
     let seatCounter = 0;
@@ -61,11 +63,17 @@ export default function BusesPage() {
   const [schedules, setSchedules] = useState<Schedule[]>(initialSchedules);
   const [selectedSchedule, setSelectedSchedule] = useState<Schedule | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [routeFilter, setRouteFilter] = useState<string>("all");
 
   const openDialog = (schedule: Schedule) => {
     setSelectedSchedule(schedule);
     setIsDialogOpen(true);
   };
+  
+  const filteredSchedules = schedules.filter(schedule => {
+      if (routeFilter === "all") return true;
+      return schedule.routeId === routeFilter;
+  });
 
   const route = selectedSchedule ? allRoutes.find(r => r.id === selectedSchedule.routeId) : null;
   const totalSeats = selectedSchedule?.seatLayout.layout.flat().filter(s => s === 'seat').length;
@@ -73,17 +81,30 @@ export default function BusesPage() {
   return (
     <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold">Buses & Schedules</h1>
             <p className="text-muted-foreground">Manage all bus schedules for your service.</p>
           </div>
-          <Button>
-            <PlusCircle className="mr-2 h-4 w-4" /> Add New Schedule
-          </Button>
+          <div className="flex items-center gap-2">
+            <Select value={routeFilter} onValueChange={setRouteFilter}>
+                <SelectTrigger className="w-[250px]">
+                    <SelectValue placeholder="Filter by route..." />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="all">All Routes</SelectItem>
+                    {allRoutes.map(route => (
+                        <SelectItem key={route.id} value={route.id}>{route.from} to {route.to}</SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+            <Button>
+                <PlusCircle className="mr-2 h-4 w-4" /> Add New Schedule
+            </Button>
+          </div>
         </div>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {schedules.map((schedule) => {
+          {filteredSchedules.map((schedule) => {
             const route = allRoutes.find((r) => r.id === schedule.routeId);
             return (
               <Card key={schedule.id} className="overflow-hidden">
@@ -108,6 +129,11 @@ export default function BusesPage() {
             );
           })}
         </div>
+        {filteredSchedules.length === 0 && (
+            <div className="text-center py-16 text-muted-foreground">
+                <p>No schedules found for the selected route.</p>
+            </div>
+        )}
       </div>
 
        {selectedSchedule && (
