@@ -23,13 +23,14 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { allSchedules as initialSchedules, allRoutes } from "@/lib/mock-data";
-import type { Schedule } from "@/lib/types";
+import { allSchedules as initialSchedules, allRoutes, allOperators } from "@/lib/mock-data";
+import type { Schedule, Route } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useSearch } from "@/hooks/use-search";
+import { Input } from "@/components/ui/input";
 
 
 const SeatLayoutView = ({ layout }: { layout: Schedule['seatLayout']}) => {
@@ -62,16 +63,78 @@ const SeatLayoutView = ({ layout }: { layout: Schedule['seatLayout']}) => {
 
 export default function BusesPage() {
   const [schedules, setSchedules] = useState<Schedule[]>(initialSchedules);
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedSchedule, setSelectedSchedule] = useState<Schedule | null>(null);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [currentSchedule, setCurrentSchedule] = useState<Partial<Schedule> | null>(null);
+
   const [routeFilter, setRouteFilter] = useState<string>("all");
   const { searchQuery } = useSearch();
 
-  const openDialog = (schedule: Schedule) => {
+  const openDetailDialog = (schedule: Schedule) => {
     setSelectedSchedule(schedule);
-    setIsDialogOpen(true);
+    setIsDetailOpen(true);
   };
   
+  const openFormDialog = (schedule: Schedule | null) => {
+      setCurrentSchedule(schedule);
+      setIsFormOpen(true);
+  }
+
+  const handleDeleteSchedule = (scheduleId: string) => {
+      setSchedules(schedules.filter(s => s.id !== scheduleId));
+  }
+
+  const handleSaveSchedule = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const routeId = formData.get('routeId') as string;
+    const operatorId = formData.get('operatorId') as string;
+    const departure = formData.get('departure') as string;
+    const arrival = formData.get('arrival') as string;
+    const price = formData.get('price') as string;
+    const numberPlate = formData.get('numberPlate') as string;
+    const driverName = formData.get('driverName') as string;
+    
+    const operator = allOperators.find(op => op.id === operatorId);
+    if (!operator) return;
+
+    if (currentSchedule && currentSchedule.id) {
+        // Edit
+        setSchedules(schedules.map(s => s.id === currentSchedule.id ? {
+            ...s,
+            routeId,
+            operator,
+            departure,
+            arrival,
+            price: Number(price),
+            bus: { ...s.bus, numberPlate, driverName }
+        } : s));
+    } else {
+        // Add
+        const newSchedule: Schedule = {
+            id: `SCH-${Date.now()}`,
+            routeId,
+            operator,
+            departure,
+            arrival,
+            price: Number(price),
+            duration: '8 hours', // placeholder
+            amenities: ['AC', 'WiFi'], // placeholder
+            seatLayout: schedules[0].seatLayout, // placeholder
+            bus: {
+                numberPlate,
+                driverName,
+                photoUrl: `https://picsum.photos/seed/${Date.now()}/600/400`,
+            }
+        };
+        setSchedules([newSchedule, ...schedules]);
+    }
+    setIsFormOpen(false);
+  }
+
+  const availableRoutes = allRoutes; // In a real app, this would be dynamic
+
   const filteredByRoute = schedules.filter(schedule => {
       if (routeFilter === "all") return true;
       return schedule.routeId === routeFilter;
@@ -88,11 +151,13 @@ export default function BusesPage() {
       );
   })
 
-  const route = selectedSchedule ? allRoutes.find(r => r.id === selectedSchedule.routeId) : null;
+  const routeForDetail = selectedSchedule ? allRoutes.find(r => r.id === selectedSchedule.routeId) : null;
   const totalSeats = selectedSchedule?.seatLayout.layout.flat().filter(s => s === 'seat').length;
+  
+  const routeForForm = currentSchedule ? allRoutes.find(r => r.id === currentSchedule.routeId) : null;
 
   return (
-    <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+    <>
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-4">
           <div>
@@ -106,12 +171,12 @@ export default function BusesPage() {
                 </SelectTrigger>
                 <SelectContent>
                     <SelectItem value="all">All Routes</SelectItem>
-                    {allRoutes.map(route => (
+                    {availableRoutes.map(route => (
                         <SelectItem key={route.id} value={route.id}>{route.from} to {route.to}</SelectItem>
                     ))}
                 </SelectContent>
             </Select>
-            <Button>
+            <Button onClick={() => openFormDialog(null)}>
                 <PlusCircle className="mr-2 h-4 w-4" /> Add New Schedule
             </Button>
           </div>
@@ -120,10 +185,27 @@ export default function BusesPage() {
           {filteredSchedules.map((schedule) => {
             const route = allRoutes.find((r) => r.id === schedule.routeId);
             return (
-              <Card key={schedule.id} className="overflow-hidden">
+              <Card key={schedule.id} className="overflow-hidden group">
                 <CardHeader className="p-0">
                    <div className="relative h-48 w-full">
                        <Image src={schedule.bus.photoUrl} alt={`Bus ${schedule.bus.numberPlate}`} fill style={{ objectFit: 'cover' }} data-ai-hint="bus side" />
+                        <div className="absolute top-2 right-2">
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                <Button size="icon" variant="secondary" className="h-8 w-8">
+                                    <MoreHorizontal className="h-4 w-4" />
+                                </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                <DropdownMenuItem onSelect={() => openFormDialog(schedule)}>
+                                    <Pencil className="mr-2 h-4 w-4" /> Edit
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onSelect={() => handleDeleteSchedule(schedule.id)} className="text-destructive">
+                                    <Trash2 className="mr-2 h-4 w-4" /> Delete
+                                </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </div>
                    </div>
                 </CardHeader>
                 <CardContent className="p-4">
@@ -136,7 +218,7 @@ export default function BusesPage() {
                    </div>
                 </CardContent>
                 <CardFooter className="p-4 pt-0">
-                    <Button onClick={() => openDialog(schedule)} className="w-full">View Details</Button>
+                    <Button onClick={() => openDetailDialog(schedule)} className="w-full">View Details</Button>
                 </CardFooter>
               </Card>
             );
@@ -149,63 +231,128 @@ export default function BusesPage() {
         )}
       </div>
 
-       {selectedSchedule && (
-        <DialogContent className="sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Bus Details</DialogTitle>
-            <DialogDescription>
-              Viewing details for bus {selectedSchedule.bus.numberPlate} on route {route?.from} to {route?.to}.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid md:grid-cols-2 gap-6 py-4">
-            <div className="space-y-4">
-                <div className="relative h-64 w-full rounded-lg overflow-hidden">
-                    <Image src={selectedSchedule.bus.photoUrl} alt={`Bus ${selectedSchedule.bus.numberPlate}`} fill style={{ objectFit: 'cover' }} data-ai-hint="bus side" />
+       <Dialog open={isDetailOpen} onOpenChange={setIsDetailOpen}>
+        {selectedSchedule && (
+            <DialogContent className="sm:max-w-2xl">
+            <DialogHeader>
+                <DialogTitle>Bus Details</DialogTitle>
+                <DialogDescription>
+                Viewing details for bus {selectedSchedule.bus.numberPlate} on route {routeForDetail?.from} to {routeForDetail?.to}.
+                </DialogDescription>
+            </DialogHeader>
+            <div className="grid md:grid-cols-2 gap-6 py-4">
+                <div className="space-y-4">
+                    <div className="relative h-64 w-full rounded-lg overflow-hidden">
+                        <Image src={selectedSchedule.bus.photoUrl} alt={`Bus ${selectedSchedule.bus.numberPlate}`} fill style={{ objectFit: 'cover' }} data-ai-hint="bus side" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        <div>
+                            <Label>Number Plate</Label>
+                            <p className="font-semibold">{selectedSchedule.bus.numberPlate}</p>
+                        </div>
+                        <div>
+                            <Label>Driver</Label>
+                            <p className="font-semibold">{selectedSchedule.bus.driverName}</p>
+                        </div>
+                        <div>
+                            <Label>Agency</Label>
+                            <p className="font-semibold">{selectedSchedule.operator.name}</p>
+                        </div>
+                        <div>
+                            <Label>Route</Label>
+                            <p className="font-semibold">{routeForDetail ? `${routeForDetail.from} - ${routeForDetail.to}`: 'N/A'}</p>
+                        </div>
+                    </div>
+                    <Separator/>
+                    <div>
+                        <Label>Amenities</Label>
+                        <div className="flex flex-wrap gap-2 mt-2">
+                            {selectedSchedule.amenities.map(amenity => (
+                                <Badge key={amenity} variant="outline">{amenity}</Badge>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+                <div className="space-y-4">
+                    <div>
+                        <Label>Seat Layout ({totalSeats} Seats)</Label>
+                        <SeatLayoutView layout={selectedSchedule.seatLayout}/>
+                    </div>
+                </div>
+            </div>
+            <DialogFooter>
+                <DialogClose asChild>
+                <Button type="button" variant="secondary">Close</Button>
+                </DialogClose>
+                <Button type="button" variant="outline" onClick={() => { setIsDetailOpen(false); openFormDialog(selectedSchedule); }}><Pencil className="mr-2 h-4 w-4"/>Edit</Button>
+            </DialogFooter>
+            </DialogContent>
+        )}
+       </Dialog>
+       
+       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
+        <DialogContent>
+            <DialogHeader>
+                <DialogTitle>{currentSchedule?.id ? "Edit Schedule" : "Add New Schedule"}</DialogTitle>
+                <DialogDescription>
+                    {currentSchedule?.id ? "Update schedule details." : "Create a new bus schedule."}
+                </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleSaveSchedule} className="space-y-4">
+                <div>
+                    <Label htmlFor="routeId">Route</Label>
+                    <Select name="routeId" defaultValue={currentSchedule?.routeId}>
+                        <SelectTrigger><SelectValue placeholder="Select a route" /></SelectTrigger>
+                        <SelectContent>
+                            {availableRoutes.map(r => <SelectItem key={r.id} value={r.id}>{r.from} to {r.to}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                </div>
+                <div>
+                    <Label htmlFor="operatorId">Agency</Label>
+                    <Select name="operatorId" defaultValue={currentSchedule?.operator?.id}>
+                        <SelectTrigger><SelectValue placeholder="Select an agency" /></SelectTrigger>
+                        <SelectContent>
+                           {allOperators.map(op => <SelectItem key={op.id} value={op.id}>{op.name}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                     <div>
-                        <Label>Number Plate</Label>
-                        <p className="font-semibold">{selectedSchedule.bus.numberPlate}</p>
+                        <Label htmlFor="departure">Departure Time</Label>
+                        <Input id="departure" name="departure" type="time" defaultValue={currentSchedule?.departure || ''} required />
                     </div>
-                     <div>
-                        <Label>Driver</Label>
-                        <p className="font-semibold">{selectedSchedule.bus.driverName}</p>
-                    </div>
-                     <div>
-                        <Label>Agency</Label>
-                        <p className="font-semibold">{selectedSchedule.operator.name}</p>
-                    </div>
-                     <div>
-                        <Label>Route</Label>
-                        <p className="font-semibold">{route ? `${route.from} - ${route.to}`: 'N/A'}</p>
+                    <div>
+                        <Label htmlFor="arrival">Arrival Time</Label>
+                        <Input id="arrival" name="arrival" type="time" defaultValue={currentSchedule?.arrival || ''} required />
                     </div>
                 </div>
-                 <Separator/>
                  <div>
-                    <Label>Amenities</Label>
-                    <div className="flex flex-wrap gap-2 mt-2">
-                        {selectedSchedule.amenities.map(amenity => (
-                            <Badge key={amenity} variant="outline">{amenity}</Badge>
-                        ))}
-                    </div>
-                 </div>
-            </div>
-            <div className="space-y-4">
-                <div>
-                    <Label>Seat Layout ({totalSeats} Seats)</Label>
-                    <SeatLayoutView layout={selectedSchedule.seatLayout}/>
+                    <Label htmlFor="price">Price (₹)</Label>
+                    <Input id="price" name="price" type="number" defaultValue={currentSchedule?.price || ''} required />
                 </div>
-            </div>
-          </div>
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button type="button" variant="secondary">Close</Button>
-            </DialogClose>
-            <Button type="button" variant="outline"><Pencil className="mr-2 h-4 w-4"/>Edit</Button>
-             <Button type="button" variant="destructive"><Trash2 className="mr-2 h-4 w-4"/>Delete</Button>
-          </DialogFooter>
+                <Separator/>
+                <h4 className="font-semibold">Bus Details</h4>
+                 <div>
+                    <Label htmlFor="numberPlate">Number Plate</Label>
+                    <Input id="numberPlate" name="numberPlate" defaultValue={currentSchedule?.bus?.numberPlate || ''} required />
+                </div>
+                 <div>
+                    <Label htmlFor="driverName">Driver's Name</Label>
+                    <Input id="driverName" name="driverName" defaultValue={currentSchedule?.bus?.driverName || ''} required />
+                </div>
+
+                <DialogFooter>
+                    <DialogClose asChild>
+                        <Button type="button" variant="outline">Cancel</Button>
+                    </DialogClose>
+                    <Button type="submit">{currentSchedule?.id ? "Save Changes" : "Create Schedule"}</Button>
+                </DialogFooter>
+            </form>
         </DialogContent>
-      )}
-    </Dialog>
+       </Dialog>
+    </>
   );
 }
+
+    
