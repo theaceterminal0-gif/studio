@@ -3,12 +3,11 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Armchair, Star } from "lucide-react";
+import { Armchair, Star, User, Users, Woman, PersonStanding } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import type { Schedule } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { Separator } from "./ui/separator";
@@ -35,9 +34,11 @@ const SteeringWheelIcon = () => (
 );
 
 const bookedSeats = ["18", "19", "20", "6", "7", "9", "10"];
+const womenSeats = ["1", "2"];
+const elderlySeats = ["3", "4"];
 
 export function SeatMap({ schedule }: { schedule: Schedule }) {
-  const [selectedSeats, setSelectedSeats] = useState<string[]>(["21","22"]);
+  const [selectedSeats, setSelectedSeats] = useState<string[]>([]);
   const router = useRouter();
   const { toast } = useToast();
 
@@ -60,22 +61,30 @@ export function SeatMap({ schedule }: { schedule: Schedule }) {
         const seatId = seatCounter.toString();
         const isSelected = selectedSeats.includes(seatId);
         const isBooked = bookedSeats.includes(seatId);
+        const isWomen = womenSeats.includes(seatId);
+        const isElderly = elderlySeats.includes(seatId);
+        const isWindow = colIndex === 0 || colIndex === schedule.seatLayout.cols - 1;
+
+        let seatIcon = <Armchair className="w-6 h-6" />;
+        if (isWomen) seatIcon = <Woman className="w-6 h-6" />;
+        if (isElderly) seatIcon = <PersonStanding className="w-6 h-6" />;
 
         return (
           <button
             key={`${rowIndex}-${colIndex}`}
             onClick={() => handleSeatClick(seatId)}
             className={cn(
-              "flex flex-col items-center justify-center rounded-md text-xs transition-colors p-1",
-              isBooked ? "text-muted-foreground cursor-not-allowed" : "hover:bg-muted",
-              isSelected
-                ? "bg-accent text-accent-foreground"
-                : "text-foreground",
-              "relative"
+              "flex flex-col items-center justify-center rounded-md text-xs transition-colors p-1 relative",
+              isBooked ? "text-muted-foreground/50 bg-secondary/30 cursor-not-allowed" : "hover:bg-muted",
+              isSelected && "bg-accent text-accent-foreground",
+              !isSelected && !isBooked && isWomen && "text-pink-600 bg-pink-100",
+              !isSelected && !isBooked && isElderly && "text-amber-600 bg-amber-100",
+              !isSelected && !isBooked && !isWomen && !isElderly && "text-foreground",
             )}
             disabled={isBooked}
           >
-            <Armchair className="w-6 h-6" />
+            {isWindow && !isBooked && <Star className="w-3 h-3 absolute top-0 right-0 text-yellow-400 fill-yellow-400" />}
+            {seatIcon}
             <span className="mt-1">{seatId}</span>
           </button>
         );
@@ -106,18 +115,30 @@ export function SeatMap({ schedule }: { schedule: Schedule }) {
 
   return (
     <div>
-        <div className="flex justify-around mb-4 text-sm">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-2 mb-4 text-sm">
             <div className="flex items-center gap-2">
-                <div className="h-5 w-5 rounded-md border" />
+                <div className="h-5 w-5 rounded-md border flex items-center justify-center"><Armchair className="w-4 h-4"/></div>
                 <span>Available</span>
             </div>
             <div className="flex items-center gap-2">
-                <div className="h-5 w-5 rounded-md bg-accent" />
+                <div className="h-5 w-5 rounded-md bg-accent flex items-center justify-center"><User className="w-4 h-4 text-accent-foreground"/></div>
                 <span>Selected</span>
             </div>
              <div className="flex items-center gap-2">
-                <div className="h-5 w-5 rounded-md bg-secondary/50" />
+                <div className="h-5 w-5 rounded-md bg-secondary/30 flex items-center justify-center"><Armchair className="w-4 h-4 text-muted-foreground/50"/></div>
                 <span>Booked</span>
+            </div>
+            <div className="flex items-center gap-2">
+                <div className="h-5 w-5 rounded-md bg-pink-100 flex items-center justify-center"><Woman className="w-4 h-4 text-pink-600"/></div>
+                <span>Women</span>
+            </div>
+             <div className="flex items-center gap-2">
+                <div className="h-5 w-5 rounded-md bg-amber-100 flex items-center justify-center"><PersonStanding className="w-4 h-4 text-amber-600"/></div>
+                <span>Elderly</span>
+            </div>
+            <div className="flex items-center gap-2">
+                <Star className="w-5 h-5 text-yellow-400 fill-yellow-400"/>
+                <span>Window Seat</span>
             </div>
         </div>
 
