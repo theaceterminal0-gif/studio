@@ -27,6 +27,7 @@ import { allSchedules as initialSchedules, allRoutes } from "@/lib/mock-data";
 import type { Schedule } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Label } from "@/components/ui/label";
 
 const SeatLayoutView = ({ layout }: { layout: Schedule['seatLayout']}) => {
     let seatCounter = 0;
