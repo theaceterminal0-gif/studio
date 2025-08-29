@@ -111,10 +111,10 @@ const defaultSeatLayout: SeatLayout = {
   gapRow: 0,
   doorPos: 4,
   layout: [
-    ["driver", "driver", "aisle", "seat", "empty"],
+    ["driver", "empty", "aisle", "seat", "empty"],
     ["seat", "seat", "aisle", "seat", "seat"],
     ["seat", "seat", "aisle", "seat", "seat"],
-    ["seat", "seat", "aisle", "seat", "seat"],
+    ["seat", "seat", "aisle", "door", "door"],
     ["seat", "seat", "aisle", "seat", "seat"],
     ["seat", "seat", "aisle", "seat", "seat"],
     ["seat", "seat", "seat", "seat", "seat"],

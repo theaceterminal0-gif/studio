@@ -6,7 +6,7 @@ export type SeatLayout = {
   gapCol: number;
   gapRow: number;
   doorPos: number; // row index for door
-  layout: ("seat" | "aisle" | "empty" | "driver")[][];
+  layout: ("seat" | "aisle" | "empty" | "driver" | "door")[][];
 };
 
 export type Schedule = {

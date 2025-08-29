@@ -66,28 +66,36 @@ export function SeatMap({ schedule }: { schedule: Schedule }) {
             key={`${rowIndex}-${colIndex}`}
             onClick={() => handleSeatClick(seatId)}
             className={cn(
-              "flex aspect-square items-center justify-center rounded-md text-xs transition-colors",
-              isBooked ? "bg-secondary text-secondary-foreground cursor-not-allowed" : "border",
+              "flex flex-col items-center justify-center rounded-md text-xs transition-colors p-1",
+              isBooked ? "text-muted-foreground cursor-not-allowed" : "hover:bg-muted",
               isSelected
-                ? "bg-accent text-accent-foreground border-accent"
-                : "bg-card hover:bg-muted",
+                ? "bg-accent text-accent-foreground"
+                : "text-foreground",
               "relative"
             )}
             disabled={isBooked}
           >
-            {seatId}
+            <Armchair className="w-6 h-6" />
+            <span className="mt-1">{seatId}</span>
           </button>
         );
       }
-      if (seatType === "driver") {
+      if (seatType === "driver" && colIndex === 0) {
         return (
           <div
             key={`${rowIndex}-${colIndex}`}
-            className="flex aspect-square items-center justify-center col-span-2"
+            className="flex aspect-square items-center justify-center col-span-1"
           >
             <SteeringWheelIcon />
           </div>
         );
+      }
+      if (seatType === 'door') {
+        return (
+            <div key={`${rowIndex}-${colIndex}`} className="flex items-center justify-center text-sm font-medium text-muted-foreground -rotate-90">
+                DOOR
+            </div>
+        )
       }
       return <div key={`${rowIndex}-${colIndex}`} />;
     });
@@ -101,19 +109,19 @@ export function SeatMap({ schedule }: { schedule: Schedule }) {
         <div className="flex justify-around mb-4 text-sm">
             <div className="flex items-center gap-2">
                 <div className="h-5 w-5 rounded-md border" />
-                <span>Empty</span>
+                <span>Available</span>
             </div>
             <div className="flex items-center gap-2">
                 <div className="h-5 w-5 rounded-md bg-accent" />
                 <span>Selected</span>
             </div>
              <div className="flex items-center gap-2">
-                <div className="h-5 w-5 rounded-md bg-secondary" />
+                <div className="h-5 w-5 rounded-md bg-secondary/50" />
                 <span>Booked</span>
             </div>
         </div>
 
-        <div className="relative p-4 border rounded-lg">
+        <div className="relative p-4 border-2 border-muted-foreground rounded-t-xl rounded-b-md">
              <div
               className="grid gap-2"
               style={{
@@ -121,11 +129,6 @@ export function SeatMap({ schedule }: { schedule: Schedule }) {
               }}
             >
               {seatGrid}
-            </div>
-            <div className="absolute right-4 top-1/2 -translate-y-1/2 flex flex-col items-center">
-                <div className="w-8 h-8 rounded-md border flex items-center justify-center text-xs">
-                Door
-                </div>
             </div>
         </div>
 
