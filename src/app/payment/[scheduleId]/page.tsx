@@ -3,12 +3,27 @@
 import { useState } from "react";
 import { notFound, useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { allSchedules, allRoutes } from "@/lib/mock-data";
 import { createBookingRequest } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+
+const EsewaLogo = () => (
+    <svg width="40" height="40" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M211.373 50.1387V49.9941H211.228V20.7363H45.0596V49.9941H44.915V50.1387H20.7363V235.264H235.551V50.1387H211.373ZM128.144 213.914C93.7011 213.914 65.8085 186.021 65.8085 151.578C65.8085 117.135 93.7011 89.2421 128.144 89.2421C145.711 89.2421 161.428 96.5361 172.484 107.881L153.288 127.077C146.993 120.781 138.102 116.892 128.144 116.892C108.659 116.892 93.4589 132.092 93.4589 151.578C93.4589 171.064 108.659 186.264 128.144 186.264C143.967 186.264 154.432 178.681 159.208 170.81H128.144V151.578H185.34C185.912 155.011 186.264 158.9 186.264 163.098C186.264 191.48 165.749 213.914 128.144 213.914Z" fill="#4AAE2A"/>
+    </svg>
+)
+
+const MobileBankingIcon = () => (
+    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M17 18a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2" />
+        <rect width="18" height="18" x="3" y="4" rx="2" />
+        <circle cx="12" cy="10" r="2" />
+        <line x1="12" y1="12" x2="12" y2="16" />
+    </svg>
+)
 
 type PaymentPageProps = {};
 
@@ -40,43 +55,42 @@ export default function PaymentPage({}: PaymentPageProps) {
         </div>
 
         <div className="space-y-6">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4">
             <div
               onClick={() => setSelectedPayment("esewa")}
               className={cn(
-                "relative w-full h-40 rounded-xl p-4 flex flex-col justify-between cursor-pointer border-2",
+                "relative w-full rounded-xl p-4 flex items-center gap-4 cursor-pointer border-2 transition-all",
                 selectedPayment === "esewa"
-                  ? "border-primary bg-primary/10"
+                  ? "border-green-500 bg-green-500/10"
                   : "border-border bg-card"
               )}
             >
-              <p className="font-semibold text-card-foreground">eSewa</p>
-              <div>
-                <p className="text-lg font-semibold tracking-widest text-card-foreground">
-                  Pay with eSewa
-                </p>
-              </div>
-              <div className="absolute bottom-4 right-4 flex gap-2">
-                <p className="text-xs font-semibold text-muted-foreground">Fone Pay</p>
-                <p className="text-xs font-semibold text-muted-foreground">Khalti</p>
-              </div>
+                {selectedPayment === 'esewa' && <CheckCircle2 className="h-5 w-5 text-green-500 absolute top-3 right-3" />}
+                <div className="flex-shrink-0">
+                    <EsewaLogo />
+                </div>
+                <div className="flex-1">
+                    <p className="font-semibold text-card-foreground">eSewa</p>
+                    <p className="text-sm text-muted-foreground">Pay with your eSewa wallet</p>
+                </div>
             </div>
-            <div
+             <div
               onClick={() => setSelectedPayment("mobile_banking")}
               className={cn(
-                "relative w-full h-40 rounded-xl p-4 flex flex-col justify-between cursor-pointer border-2",
+                "relative w-full rounded-xl p-4 flex items-center gap-4 cursor-pointer border-2 transition-all",
                 selectedPayment === "mobile_banking"
-                  ? "border-primary bg-primary/10"
+                  ? "border-red-500 bg-red-500/10"
                   : "border-border bg-card"
               )}
             >
-              <p className="font-semibold text-card-foreground">Mobile Banking</p>
-              <div>
-                <p className="text-lg font-semibold tracking-widest text-card-foreground">
-                  Via FonePay
-                </p>
-                <p className="text-sm text-muted-foreground">Use your banking app</p>
-              </div>
+                {selectedPayment === 'mobile_banking' && <CheckCircle2 className="h-5 w-5 text-red-500 absolute top-3 right-3" />}
+                 <div className="flex-shrink-0 text-red-500">
+                    <MobileBankingIcon />
+                </div>
+                <div className="flex-1">
+                    <p className="font-semibold text-card-foreground">Mobile Banking</p>
+                    <p className="text-sm text-muted-foreground">Use your banking app via FonePay</p>
+                </div>
             </div>
           </div>
 
