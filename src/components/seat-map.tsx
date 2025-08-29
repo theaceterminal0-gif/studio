@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Armchair, Star, User, Users, Frown, Smile } from "lucide-react";
+import { Armchair, Star, User, Users, Smile, Frown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import type { Schedule } from "@/lib/types";
@@ -66,7 +66,6 @@ export function SeatMap({ schedule }: { schedule: Schedule }) {
         const isWindow = colIndex === 0 || colIndex === schedule.seatLayout.cols - 1;
 
         let seatIcon = <Armchair className="w-6 h-6" />;
-        if (isWomen) seatIcon = <Frown className="w-6 h-6" />;
         if (isElderly) seatIcon = <Smile className="w-6 h-6" />;
 
         return (
@@ -75,11 +74,23 @@ export function SeatMap({ schedule }: { schedule: Schedule }) {
             onClick={() => handleSeatClick(seatId)}
             className={cn(
               "flex flex-col items-center justify-center rounded-md text-xs transition-colors p-1 relative",
-              isBooked ? "text-muted-foreground/50 bg-secondary/30 cursor-not-allowed" : "hover:bg-muted",
-              isSelected && "bg-accent text-accent-foreground",
-              !isSelected && !isBooked && isWomen && "text-pink-600 bg-pink-100",
-              !isSelected && !isBooked && isElderly && "text-amber-600 bg-amber-100",
-              !isSelected && !isBooked && !isWomen && !isElderly && "text-foreground",
+              isBooked
+                ? "text-muted-foreground/50 bg-secondary/30 cursor-not-allowed"
+                : "hover:bg-muted",
+              isSelected && "bg-primary text-primary-foreground",
+              !isSelected &&
+                !isBooked &&
+                isWomen &&
+                "text-pink-600 bg-pink-100",
+              !isSelected &&
+                !isBooked &&
+                isElderly &&
+                "text-amber-600 bg-amber-100",
+              !isSelected &&
+                !isBooked &&
+                !isWomen &&
+                !isElderly &&
+                "text-green-600 bg-green-100"
             )}
             disabled={isBooked}
           >
@@ -117,11 +128,11 @@ export function SeatMap({ schedule }: { schedule: Schedule }) {
     <div>
         <div className="grid grid-cols-2 gap-x-4 gap-y-2 mb-4 text-sm">
             <div className="flex items-center gap-2">
-                <div className="h-5 w-5 rounded-md border flex items-center justify-center"><Armchair className="w-4 h-4"/></div>
+                <div className="h-5 w-5 rounded-md border flex items-center justify-center bg-green-100"><Armchair className="w-4 h-4 text-green-600"/></div>
                 <span>Available</span>
             </div>
             <div className="flex items-center gap-2">
-                <div className="h-5 w-5 rounded-md bg-accent flex items-center justify-center"><User className="w-4 h-4 text-accent-foreground"/></div>
+                <div className="h-5 w-5 rounded-md bg-primary flex items-center justify-center"><User className="w-4 h-4 text-primary-foreground"/></div>
                 <span>Selected</span>
             </div>
              <div className="flex items-center gap-2">
@@ -129,7 +140,7 @@ export function SeatMap({ schedule }: { schedule: Schedule }) {
                 <span>Booked</span>
             </div>
             <div className="flex items-center gap-2">
-                <div className="h-5 w-5 rounded-md bg-pink-100 flex items-center justify-center"><Frown className="w-4 h-4 text-pink-600"/></div>
+                <div className="h-5 w-5 rounded-md bg-pink-100 flex items-center justify-center"><Armchair className="w-4 h-4 text-pink-600"/></div>
                 <span>Women</span>
             </div>
              <div className="flex items-center gap-2">
