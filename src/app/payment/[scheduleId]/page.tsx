@@ -41,17 +41,21 @@ export default function PaymentPage({ params, searchParams }: PaymentPageProps) 
                     <p className="text-2xl">+</p>
                 </div>
                 <div className="relative w-64 h-40 rounded-xl bg-primary text-primary-foreground p-4 flex flex-col justify-between">
-                    <p className="font-semibold">VISA</p>
+                    <p className="font-semibold">eSewa</p>
                     <div>
-                        <p className="text-xl tracking-widest">XXXX 4567</p>
-                        <p className="text-sm">Expiry 12/24</p>
+                        <p className="text-xl tracking-widest">Connect Wallet</p>
+                        <p className="text-sm">Link your eSewa account</p>
+                    </div>
+                     <div className="absolute bottom-4 right-4 flex gap-2">
+                        <p className="text-xs font-semibold">Fone Pay</p>
+                        <p className="text-xs font-semibold">Khalti</p>
                     </div>
                 </div>
                  <div className="relative w-64 h-40 rounded-xl bg-secondary text-secondary-foreground p-4 flex flex-col justify-between">
-                    <p className="font-semibold">VISA</p>
+                    <p className="font-semibold">Mobile Banking</p>
                     <div>
-                        <p className="text-xl tracking-widest">XXXX</p>
-                        <p className="text-sm">Expiry 12/24</p>
+                        <p className="text-xl tracking-widest">Via FonePay</p>
+                        <p className="text-sm">Use your banking app</p>
                     </div>
                 </div>
             </div>
