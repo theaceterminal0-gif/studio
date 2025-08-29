@@ -179,7 +179,7 @@ export default function PaymentPage({}: PaymentPageProps) {
                         <Input
                           id="passengerName"
                           name="passengerName"
-                          defaultValue="John Doe"
+                          placeholder="Enter your full name"
                           required
                         />
                       </div>
@@ -189,6 +189,7 @@ export default function PaymentPage({}: PaymentPageProps) {
                           id="passengerAge"
                           name="passengerAge"
                           type="number"
+                          placeholder="Enter your age"
                           required
                         />
                       </div>
@@ -218,7 +219,7 @@ export default function PaymentPage({}: PaymentPageProps) {
                         <Input
                           id="passengerPhone"
                           name="passengerPhone"
-                          defaultValue="9800000000"
+                          placeholder="Enter your phone number"
                           required
                         />
                       </div>
