@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckCircle, Bus } from "lucide-react";
+import { Ticket, Bus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -30,7 +30,7 @@ export default function ConfirmationPage({ params, searchParams }: ConfirmationP
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="mx-auto max-w-2xl text-center">
-        <CheckCircle className="mx-auto h-24 w-24 text-green-500 mb-4" />
+        <Ticket className="mx-auto h-24 w-24 text-primary mb-4" />
       </div>
 
       <div className="mx-auto max-w-lg mt-8">
