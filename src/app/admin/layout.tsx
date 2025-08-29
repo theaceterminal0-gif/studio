@@ -54,27 +54,27 @@ export default function AdminLayout({
             </SidebarMenuItem>
              <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={isActive("/admin/routes")}>
-                <Link href="#"><RouteIcon /> Routes</Link>
+                <Link href="/admin/routes"><RouteIcon /> Routes</Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={isActive("/admin/buses")}>
-                <Link href="#"><Bus /> Buses</Link>
+                <Link href="/admin/buses"><Bus /> Buses</Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={isActive("/admin/agencies")}>
-                <Link href="#"><Building /> Agencies</Link>
+                <Link href="/admin/agencies"><Building /> Agencies</Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={isActive("/admin/bookings")}>
-                <Link href="#"><Ticket /> Bookings</Link>
+                <Link href="/admin/bookings"><Ticket /> Bookings</Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
              <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={isActive("/admin/reports")}>
-                <Link href="#"><BarChart /> Reports</Link>
+                <Link href="/admin/reports"><BarChart /> Reports</Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
@@ -83,11 +83,11 @@ export default function AdminLayout({
            <SidebarMenu>
              <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={isActive("/admin/settings")}>
-                <Link href="#"><Settings /> Settings</Link>
+                <Link href="/admin/settings"><Settings /> Settings</Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
            </SidebarMenu>
-        </_SideBarFooter>
+        </SidebarFooter>
       </Sidebar>
       <SidebarInset>
         <header className="flex items-center justify-between p-4 border-b">
