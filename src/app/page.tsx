@@ -2,6 +2,9 @@ import { SearchForm } from "@/components/search-form";
 import { BusCard } from "@/components/bus-card";
 import { allSchedules, allRoutes } from "@/lib/mock-data";
 import type { Schedule } from "@/lib/types";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { TicketPercent } from "lucide-react";
+import Image from "next/image";
 
 type HomeProps = {
   searchParams: {
@@ -14,44 +17,76 @@ type HomeProps = {
 export default function Home({ searchParams }: HomeProps) {
   const { from, to, date } = searchParams;
 
-  const searchResults: Schedule[] = allSchedules.filter((schedule) => {
-    const route = allRoutes.find((r) => r.id === schedule.routeId);
-    if (!route) return false;
+  const hasSearchParams = from || to || date;
 
-    const fromMatch = from ? route.from === from : true;
-    const toMatch = to ? route.to === to : true;
-    // Date matching logic would be here in a real app
-    const dateMatch = date ? true : true;
+  const searchResults: Schedule[] = hasSearchParams
+    ? allSchedules.filter((schedule) => {
+        const route = allRoutes.find((r) => r.id === schedule.routeId);
+        if (!route) return false;
 
-    // Show all if no search params
-    if (!from && !to && !date) return true;
-    
-    return fromMatch && toMatch && dateMatch;
-  });
+        const fromMatch = from ? route.from === from : true;
+        const toMatch = to ? route.to === to : true;
+        // Date matching logic would be here in a real app
+        const dateMatch = date ? true : true;
+
+        return fromMatch && toMatch && dateMatch;
+      })
+    : [];
 
   return (
     <div className="bg-primary">
       <div className="container mx-auto px-4 pt-4 pb-8">
-      <h1 className="mb-4 text-center text-2xl font-bold text-primary-foreground">
+        <h1 className="mb-4 text-center text-2xl font-bold text-primary-foreground">
           Search Bus
         </h1>
         <SearchForm />
       </div>
       <div className="bg-background rounded-t-3xl">
         <div className="container mx-auto px-4 py-8">
-          <div className="mt-2">
-            {searchResults.length > 0 ? (
-              <div className="grid gap-4">
-                {searchResults.map((schedule) => (
-                  <BusCard key={schedule.id} schedule={schedule} />
-                ))}
+          {hasSearchParams ? (
+            <div className="mt-2">
+              {searchResults.length > 0 ? (
+                <div className="grid gap-4">
+                  {searchResults.map((schedule) => (
+                    <BusCard key={schedule.id} schedule={schedule} />
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-6 text-center text-muted-foreground bg-card p-8 rounded-lg">
+                  No buses found for the selected route. Please try a different
+                  search.
+                </p>
+              )}
+            </div>
+          ) : (
+            <div className="mt-2 space-y-6">
+              <Card className="bg-accent/20 border-accent">
+                <CardHeader className="flex flex-row items-center gap-4">
+                  <TicketPercent className="h-8 w-8 text-accent" />
+                  <div>
+                    <CardTitle className="text-accent">
+                      Exclusive Offer!
+                    </CardTitle>
+                    <p className="text-sm">
+                      Get 10% off on your next booking.
+                    </p>
+                  </div>
+                </CardHeader>
+              </Card>
+              <div className="relative h-48 w-full rounded-lg overflow-hidden">
+                <Image
+                  src="https://picsum.photos/600/300"
+                  alt="Advertisement"
+                  fill
+                  style={{ objectFit: 'cover' }}
+                  data-ai-hint="bus travel"
+                />
+                 <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                    <h3 className="text-white text-2xl font-bold">Travel with Comfort & Style</h3>
+                </div>
               </div>
-            ) : (
-              <p className="mt-6 text-center text-muted-foreground bg-card p-8 rounded-lg">
-                No buses found for the selected route. Please try a different search.
-              </p>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
