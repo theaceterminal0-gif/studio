@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { TicketCheck, Check, Bus, Mail } from "lucide-react";
+import { CheckCircle, Bus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -30,14 +30,10 @@ export default function ConfirmationPage({ params, searchParams }: ConfirmationP
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="mx-auto max-w-2xl text-center">
-        <TicketCheck className="mx-auto h-16 w-16 text-green-500 mb-4" />
-        <h1 className="text-3xl font-bold font-headline text-primary">Request Sent!</h1>
-        <p className="text-muted-foreground mt-2 text-lg">
-          Your booking request has been successfully submitted.
-        </p>
+        <CheckCircle className="mx-auto h-24 w-24 text-green-500 mb-4" />
       </div>
 
-      <div className="mx-auto max-w-2xl mt-8">
+      <div className="mx-auto max-w-lg mt-8">
         <Card>
           <CardHeader>
             <CardTitle>Booking Status</CardTitle>

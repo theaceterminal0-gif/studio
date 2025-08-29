@@ -18,7 +18,7 @@ export function BookingStatus() {
             key={step.name}
             className={cn(
               "relative",
-              stepIdx !== steps.length - 1 ? "pr-8 sm:pr-20 flex-1" : ""
+              stepIdx !== steps.length - 1 ? "pr-8 sm:pr-16 flex-1" : ""
             )}
           >
             {step.status === "complete" ? (
@@ -58,8 +58,8 @@ export function BookingStatus() {
                 </div>
               </>
             )}
-            <div className="absolute top-10 w-max -ml-2">
-                <p className="text-xs text-center text-muted-foreground">{step.name}</p>
+            <div className="absolute top-10 w-max text-center" style={{ left: '50%', transform: 'translateX(-50%)'}}>
+                <p className="text-xs text-muted-foreground">{step.name}</p>
             </div>
           </li>
         ))}
