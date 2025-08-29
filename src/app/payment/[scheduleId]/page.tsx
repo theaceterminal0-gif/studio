@@ -80,12 +80,6 @@ export default function PaymentPage() {
   const preferredSeats = searchParams.get("seats")?.split(",") || [];
 
   useEffect(() => {
-    if (!user) {
-        toast({ title: "Please Login", description: "You need to be logged in to book a ticket.", variant: "destructive"});
-        router.push(`/login?redirect=/payment/${params.scheduleId}?${searchParams.toString()}`);
-        return;
-    }
-
     if (params.scheduleId) {
       const fetchSchedule = async () => {
         setLoading(true);
@@ -100,7 +94,7 @@ export default function PaymentPage() {
       };
       fetchSchedule();
     }
-  }, [params.scheduleId, user, router, toast, searchParams]);
+  }, [params.scheduleId]);
 
   if (loading) {
     return (

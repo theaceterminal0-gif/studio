@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 import { automateBookingRequestMessaging } from "@/ai/flows/automated-booking-request-messaging";
 import { getDoc, doc, runTransaction, collection } from "firebase/firestore";
 import { db } from "./firebase";
-import { auth } from "./firebase";
 import type { Schedule, Route } from "./types";
 import { revalidatePath } from "next/cache";
 
@@ -19,11 +18,7 @@ export async function createBookingRequest(formData: FormData) {
   const passengerPhone = formData.get("passengerPhone") as string;
   const passengerAge = formData.get("passengerAge") as string;
   const passengerGender = formData.get("passengerGender") as string;
-  const userId = formData.get("userId") as string;
-
-  if (!userId) {
-      throw new Error("You must be logged in to create a booking.");
-  }
+  const userId = formData.get("userId") as string | null;
 
   const preferredSeats = preferredSeatsStr.split(",");
   const bookingId = `YS-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
@@ -58,7 +53,7 @@ export async function createBookingRequest(formData: FormData) {
         const bookingRef = doc(db, "bookings", bookingId);
         const newBooking = {
             id: bookingId,
-            userId: userId,
+            userId: userId || null, // Store null if it's a guest
             passenger: passengerName,
             routeId: scheduleData.routeId,
             scheduleId: scheduleId,

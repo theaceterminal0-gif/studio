@@ -61,7 +61,7 @@ export type BookingDetails = {
 
 export type Booking = {
   id: string;
-  userId: string;
+  userId: string | null; // Can be null for guest bookings
   passenger: string;
   routeId: string;
   scheduleId: string;
