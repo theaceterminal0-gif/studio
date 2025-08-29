@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Table,
   TableHeader,
@@ -11,24 +11,46 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { Card, CardContent } from "@/components/ui/card";
-import { allSchedules, allRoutes, allBookings } from "@/lib/mock-data";
 import { Badge } from "@/components/ui/badge";
-import type { Booking } from "@/lib/types";
+import type { BookingWithDetails } from "@/lib/types";
 import { useSearch } from "@/hooks/use-search";
+import { getBookingsWithDetails } from "@/services/bookings";
+import { useToast } from "@/hooks/use-toast";
 
 export default function BookingsPage() {
-  const [bookings, setBookings] = useState<Booking[]>(allBookings);
+  const [bookings, setBookings] = useState<BookingWithDetails[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const { searchQuery } = useSearch();
+  const { toast } = useToast();
+
+  useEffect(() => {
+    fetchBookings();
+  }, []);
+
+  const fetchBookings = async () => {
+    setIsLoading(true);
+    try {
+      const fetchedBookings = await getBookingsWithDetails();
+      setBookings(fetchedBookings);
+    } catch (error) {
+      console.error("Failed to fetch bookings:", error);
+      toast({
+        title: "Error",
+        description: "Could not fetch bookings from the database.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  }
 
   const filteredBookings = bookings.filter(booking => {
-    const route = allRoutes.find(r => r.id === booking.routeId);
-    const schedule = allSchedules.find(s => s.id === booking.scheduleId);
     const lowerCaseQuery = searchQuery.toLowerCase();
 
     return (
         booking.passenger.toLowerCase().includes(lowerCaseQuery) ||
-        (route && `${route.from} to ${route.to}`.toLowerCase().includes(lowerCaseQuery)) ||
-        (schedule && schedule.bus.numberPlate.toLowerCase().includes(lowerCaseQuery))
+        (booking.route && `${booking.route.from} to ${booking.route.to}`.toLowerCase().includes(lowerCaseQuery)) ||
+        (booking.schedule && booking.schedule.bus.numberPlate.toLowerCase().includes(lowerCaseQuery))
     );
   });
 
@@ -53,16 +75,16 @@ export default function BookingsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredBookings.map((booking) => {
-                  const route = allRoutes.find(r => r.id === booking.routeId);
-                  const schedule = allSchedules.find(s => s.id === booking.scheduleId);
+                {isLoading ? (
+                  <TableRow><TableCell colSpan={7} className="text-center">Loading bookings...</TableCell></TableRow>
+                ) : filteredBookings.map((booking) => {
                   return (
                     <TableRow key={booking.id}>
                         <TableCell className="font-medium">{booking.id}</TableCell>
                         <TableCell>{booking.passenger}</TableCell>
-                        <TableCell>{route ? `${route.from} to ${route.to}` : 'N/A'}</TableCell>
+                        <TableCell>{booking.route ? `${booking.route.from} to ${booking.route.to}` : 'N/A'}</TableCell>
                         <TableCell>
-                          <Badge variant="outline">{schedule?.bus.numberPlate}</Badge>
+                          <Badge variant="outline">{booking.schedule?.bus.numberPlate || 'N/A'}</Badge>
                         </TableCell>
                         <TableCell>{booking.date}</TableCell>
                         <TableCell>{booking.seats.join(', ')}</TableCell>
@@ -76,7 +98,7 @@ export default function BookingsPage() {
                 })}
               </TableBody>
             </Table>
-            {filteredBookings.length === 0 && (
+            {filteredBookings.length === 0 && !isLoading && (
               <div className="text-center p-4 text-muted-foreground">
                 No bookings found matching your search.
               </div>

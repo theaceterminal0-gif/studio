@@ -1,8 +1,9 @@
 
 "use client"
 
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { BarChart, DollarSign, Users, Bus, Route as RouteIcon } from "lucide-react";
+import { DollarSign, Users, Bus, Route as RouteIcon } from "lucide-react";
 import {
   ResponsiveContainer,
   BarChart as BarChartComponent,
@@ -12,7 +13,9 @@ import {
   Legend,
   Bar,
 } from "recharts";
-import { allSchedules, allRoutes } from "@/lib/mock-data";
+import { getRoutes } from '@/services/routes';
+import { getSchedules } from '@/services/schedules';
+import { getBookings } from '@/services/bookings';
 
 const salesData = [
   { month: 'Jan', revenue: 40000 },
@@ -25,6 +28,24 @@ const salesData = [
 const totalRevenue = salesData.reduce((acc, curr) => acc + curr.revenue, 0);
 
 export default function AdminDashboardPage() {
+    const [routeCount, setRouteCount] = useState(0);
+    const [scheduleCount, setScheduleCount] = useState(0);
+    const [bookingCount, setBookingCount] = useState(0);
+
+    useEffect(() => {
+        async function fetchData() {
+            const [routes, schedules, bookings] = await Promise.all([
+                getRoutes(),
+                getSchedules(),
+                getBookings()
+            ]);
+            setRouteCount(routes.length);
+            setScheduleCount(schedules.length);
+            setBookingCount(bookings.length);
+        }
+        fetchData();
+    }, []);
+
     return (
         <div className="space-y-6">
              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -44,8 +65,8 @@ export default function AdminDashboardPage() {
                         <Users className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">+2350</div>
-                        <p className="text-xs text-muted-foreground">+180.1% from last month</p>
+                        <div className="text-2xl font-bold">+{bookingCount}</div>
+                        <p className="text-xs text-muted-foreground">total bookings</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -54,17 +75,17 @@ export default function AdminDashboardPage() {
                         <RouteIcon className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{allRoutes.length}</div>
+                        <div className="text-2xl font-bold">{routeCount}</div>
                         <p className="text-xs text-muted-foreground">managed in the system</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Active Buses</CardTitle>
+                        <CardTitle className="text-sm font-medium">Active Schedules</CardTitle>
                         <Bus className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{allSchedules.length}</div>
+                        <div className="text-2xl font-bold">{scheduleCount}</div>
                         <p className="text-xs text-muted-foreground">schedules running</p>
                     </CardContent>
                 </Card>

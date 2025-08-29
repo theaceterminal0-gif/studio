@@ -25,7 +25,7 @@ export type Bus = {
 export type Schedule = {
   id: string;
   routeId: string;
-  operator: Operator;
+  operatorId: string;
   bus: Bus;
   departure: string;
   arrival: string;
@@ -34,6 +34,12 @@ export type Schedule = {
   amenities: Amenity[];
   seatLayout: SeatLayout;
 };
+
+// This is a helper type for displaying schedule info with populated data
+export type ScheduleWithDetails = Omit<Schedule, 'operatorId' | 'routeId'> & {
+  operator: Operator;
+  route: Route;
+}
 
 export type Route = {
   id: string;
@@ -60,4 +66,9 @@ export type Booking = {
   seats: string[];
   status: 'Confirmed' | 'Pending' | 'Cancelled';
   date: string;
+};
+
+export type BookingWithDetails = Booking & {
+  route?: Route;
+  schedule?: Schedule;
 }

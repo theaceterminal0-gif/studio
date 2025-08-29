@@ -1,9 +1,9 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
-import { PlusCircle, MoreHorizontal, Pencil, Trash2, Bus, Route as RouteIcon, Clock, Users, Star } from "lucide-react";
+import { PlusCircle, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -19,18 +19,21 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-  DialogTrigger,
   DialogClose,
 } from "@/components/ui/dialog";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { allSchedules as initialSchedules, allRoutes, allOperators } from "@/lib/mock-data";
-import type { Schedule, Route } from "@/lib/types";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import type { Schedule, Route, Operator, ScheduleWithDetails } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useSearch } from "@/hooks/use-search";
 import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
+import { getSchedulesWithDetails, deleteSchedule, addSchedule, updateSchedule } from "@/services/schedules";
+import { getRoutes } from "@/services/routes";
+import { getAgencies } from "@/services/agencies";
+import { defaultSeatLayout } from "@/lib/mock-data";
 
 
 const SeatLayoutView = ({ layout }: { layout: Schedule['seatLayout']}) => {
@@ -62,30 +65,66 @@ const SeatLayoutView = ({ layout }: { layout: Schedule['seatLayout']}) => {
 }
 
 export default function BusesPage() {
-  const [schedules, setSchedules] = useState<Schedule[]>(initialSchedules);
+  const [schedules, setSchedules] = useState<ScheduleWithDetails[]>([]);
+  const [allRoutes, setAllRoutes] = useState<Route[]>([]);
+  const [allOperators, setAllOperators] = useState<Operator[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [selectedSchedule, setSelectedSchedule] = useState<Schedule | null>(null);
+  const [selectedSchedule, setSelectedSchedule] = useState<ScheduleWithDetails | null>(null);
   const [currentSchedule, setCurrentSchedule] = useState<Partial<Schedule> | null>(null);
 
   const [routeFilter, setRouteFilter] = useState<string>("all");
   const { searchQuery } = useSearch();
+  const { toast } = useToast();
 
-  const openDetailDialog = (schedule: Schedule) => {
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    setIsLoading(true);
+    try {
+      const [schedulesData, routesData, operatorsData] = await Promise.all([
+        getSchedulesWithDetails(),
+        getRoutes(),
+        getAgencies()
+      ]);
+      setSchedules(schedulesData);
+      setAllRoutes(routesData);
+      setAllOperators(operatorsData);
+    } catch (error) {
+      console.error("Failed to fetch bus page data:", error);
+      toast({ title: "Error", description: "Could not load data.", variant: "destructive" });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const openDetailDialog = (schedule: ScheduleWithDetails) => {
     setSelectedSchedule(schedule);
     setIsDetailOpen(true);
   };
   
-  const openFormDialog = (schedule: Schedule | null) => {
+  const openFormDialog = (schedule: ScheduleWithDetails | null) => {
       setCurrentSchedule(schedule);
       setIsFormOpen(true);
   }
 
-  const handleDeleteSchedule = (scheduleId: string) => {
-      setSchedules(schedules.filter(s => s.id !== scheduleId));
+  const handleDeleteSchedule = async (scheduleId: string) => {
+      if (!confirm("Are you sure you want to delete this schedule?")) return;
+      try {
+          await deleteSchedule(scheduleId);
+          toast({ title: "Success", description: "Schedule deleted successfully." });
+          fetchData();
+      } catch (error) {
+          console.error("Failed to delete schedule:", error);
+          toast({ title: "Error", description: "Could not delete schedule.", variant: "destructive" });
+      }
   }
 
-  const handleSaveSchedule = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSaveSchedule = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const routeId = formData.get('routeId') as string;
@@ -95,66 +134,69 @@ export default function BusesPage() {
     const price = formData.get('price') as string;
     const numberPlate = formData.get('numberPlate') as string;
     const driverName = formData.get('driverName') as string;
-    
-    const operator = allOperators.find(op => op.id === operatorId);
-    if (!operator) return;
 
-    if (currentSchedule && currentSchedule.id) {
-        // Edit
-        setSchedules(schedules.map(s => s.id === currentSchedule.id ? {
-            ...s,
-            routeId,
-            operator,
-            departure,
-            arrival,
-            price: Number(price),
-            bus: { ...s.bus, numberPlate, driverName }
-        } : s));
-    } else {
-        // Add
-        const newSchedule: Schedule = {
-            id: `SCH-${Date.now()}`,
-            routeId,
-            operator,
-            departure,
-            arrival,
-            price: Number(price),
-            duration: '8 hours', // placeholder
-            amenities: ['AC', 'WiFi'], // placeholder
-            seatLayout: schedules[0].seatLayout, // placeholder
-            bus: {
-                numberPlate,
-                driverName,
-                photoUrl: `https://picsum.photos/seed/${Date.now()}/600/400`,
-            }
-        };
-        setSchedules([newSchedule, ...schedules]);
+    if (!routeId || !operatorId || !departure || !arrival || !price || !numberPlate || !driverName) {
+      toast({ title: "Validation Error", description: "All fields are required.", variant: "destructive" });
+      return;
     }
+    
     setIsFormOpen(false);
-  }
 
-  const availableRoutes = allRoutes; // In a real app, this would be dynamic
+    try {
+      if (currentSchedule && currentSchedule.id) {
+          // Edit
+          const updatedScheduleData: Partial<Schedule> = {
+              routeId,
+              operatorId,
+              departure,
+              arrival,
+              price: Number(price),
+              bus: { ...currentSchedule.bus!, numberPlate, driverName }
+          };
+          await updateSchedule(currentSchedule.id, updatedScheduleData);
+          toast({ title: "Success", description: "Schedule updated successfully." });
+      } else {
+          // Add
+          const newSchedule: Omit<Schedule, 'id'> = {
+              routeId,
+              operatorId,
+              departure,
+              arrival,
+              price: Number(price),
+              duration: '8 hours', // placeholder
+              amenities: ['AC', 'WiFi'], // placeholder
+              seatLayout: defaultSeatLayout,
+              bus: {
+                  numberPlate,
+                  driverName,
+                  photoUrl: `https://picsum.photos/seed/${Date.now()}/600/400`,
+              }
+          };
+          await addSchedule(newSchedule);
+          toast({ title: "Success", description: "Schedule created successfully." });
+      }
+      fetchData();
+    } catch (error) {
+      console.error("Failed to save schedule:", error);
+      toast({ title: "Error", description: "Could not save schedule.", variant: "destructive" });
+    }
+  }
 
   const filteredByRoute = schedules.filter(schedule => {
       if (routeFilter === "all") return true;
-      return schedule.routeId === routeFilter;
+      return schedule.route.id === routeFilter;
   });
 
   const filteredSchedules = filteredByRoute.filter(schedule => {
-      const route = allRoutes.find(r => r.id === schedule.routeId);
       const lowerCaseQuery = searchQuery.toLowerCase();
-      
       return (
         schedule.bus.numberPlate.toLowerCase().includes(lowerCaseQuery) ||
-        (route && `${route.from} to ${route.to}`.toLowerCase().includes(lowerCaseQuery)) ||
+        `${schedule.route.from} to ${schedule.route.to}`.toLowerCase().includes(lowerCaseQuery) ||
         schedule.operator.name.toLowerCase().includes(lowerCaseQuery)
       );
   })
 
-  const routeForDetail = selectedSchedule ? allRoutes.find(r => r.id === selectedSchedule.routeId) : null;
   const totalSeats = selectedSchedule?.seatLayout.layout.flat().filter(s => s === 'seat').length;
-  
-  const routeForForm = currentSchedule ? allRoutes.find(r => r.id === currentSchedule.routeId) : null;
 
   return (
     <>
@@ -171,7 +213,7 @@ export default function BusesPage() {
                 </SelectTrigger>
                 <SelectContent>
                     <SelectItem value="all">All Routes</SelectItem>
-                    {availableRoutes.map(route => (
+                    {allRoutes.map(route => (
                         <SelectItem key={route.id} value={route.id}>{route.from} to {route.to}</SelectItem>
                     ))}
                 </SelectContent>
@@ -182,9 +224,9 @@ export default function BusesPage() {
           </div>
         </div>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filteredSchedules.map((schedule) => {
-            const route = allRoutes.find((r) => r.id === schedule.routeId);
-            return (
+          {isLoading ? (
+             Array.from({ length: 3 }).map((_, i) => <Card key={i} className="h-72 animate-pulse bg-muted"></Card>)
+          ) : filteredSchedules.map((schedule) => (
               <Card key={schedule.id} className="overflow-hidden group">
                 <CardHeader className="p-0">
                    <div className="relative h-48 w-full">
@@ -210,22 +252,21 @@ export default function BusesPage() {
                 </CardHeader>
                 <CardContent className="p-4">
                    <Badge variant="secondary" className="mb-2">{schedule.bus.numberPlate}</Badge>
-                   <h3 className="font-bold text-lg">{route ? `${route.from} to ${route.to}`: 'N/A'}</h3>
+                   <h3 className="font-bold text-lg">{schedule.route.from} to {schedule.route.to}</h3>
                    <p className="text-sm text-muted-foreground">{schedule.operator.name}</p>
                    <div className="flex items-center gap-2 mt-2 text-sm text-muted-foreground">
-                       <Clock className="h-4 w-4"/>
-                       <span>{schedule.departure} - {schedule.arrival}</span>
+                       <time dateTime={schedule.departure}>{schedule.departure}</time> - <time dateTime={schedule.arrival}>{schedule.arrival}</time>
                    </div>
                 </CardContent>
                 <CardFooter className="p-4 pt-0">
                     <Button onClick={() => openDetailDialog(schedule)} className="w-full">View Details</Button>
                 </CardFooter>
               </Card>
-            );
-          })}
+            )
+          )}
         </div>
-        {filteredSchedules.length === 0 && (
-            <div className="text-center py-16 text-muted-foreground">
+        {filteredSchedules.length === 0 && !isLoading && (
+            <div className="text-center py-16 text-muted-foreground col-span-full">
                 <p>No schedules found for the selected route or search query.</p>
             </div>
         )}
@@ -237,7 +278,7 @@ export default function BusesPage() {
             <DialogHeader>
                 <DialogTitle>Bus Details</DialogTitle>
                 <DialogDescription>
-                Viewing details for bus {selectedSchedule.bus.numberPlate} on route {routeForDetail?.from} to {routeForDetail?.to}.
+                Viewing details for bus {selectedSchedule.bus.numberPlate} on route {selectedSchedule.route.from} to {selectedSchedule.route.to}.
                 </DialogDescription>
             </DialogHeader>
             <div className="grid md:grid-cols-2 gap-6 py-4">
@@ -260,7 +301,7 @@ export default function BusesPage() {
                         </div>
                         <div>
                             <Label>Route</Label>
-                            <p className="font-semibold">{routeForDetail ? `${routeForDetail.from} - ${routeForDetail.to}`: 'N/A'}</p>
+                            <p className="font-semibold">{selectedSchedule.route.from} - {selectedSchedule.route.to}</p>
                         </div>
                     </div>
                     <Separator/>
@@ -304,13 +345,13 @@ export default function BusesPage() {
                     <Select name="routeId" defaultValue={currentSchedule?.routeId}>
                         <SelectTrigger><SelectValue placeholder="Select a route" /></SelectTrigger>
                         <SelectContent>
-                            {availableRoutes.map(r => <SelectItem key={r.id} value={r.id}>{r.from} to {r.to}</SelectItem>)}
+                            {allRoutes.map(r => <SelectItem key={r.id} value={r.id}>{r.from} to {r.to}</SelectItem>)}
                         </SelectContent>
                     </Select>
                 </div>
                 <div>
                     <Label htmlFor="operatorId">Agency</Label>
-                    <Select name="operatorId" defaultValue={currentSchedule?.operator?.id}>
+                    <Select name="operatorId" defaultValue={currentSchedule?.operatorId}>
                         <SelectTrigger><SelectValue placeholder="Select an agency" /></SelectTrigger>
                         <SelectContent>
                            {allOperators.map(op => <SelectItem key={op.id} value={op.id}>{op.name}</SelectItem>)}
@@ -354,5 +395,3 @@ export default function BusesPage() {
     </>
   );
 }
-
-    
