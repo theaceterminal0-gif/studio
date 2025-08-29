@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { notFound, useParams } from "next/navigation";
+import { notFound, useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { allSchedules, allRoutes } from "@/lib/mock-data";
@@ -10,15 +10,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
-type PaymentPageProps = {
-  searchParams: { seats?: string };
-};
+type PaymentPageProps = {};
 
-export default function PaymentPage({ searchParams }: PaymentPageProps) {
+export default function PaymentPage({}: PaymentPageProps) {
   const params = useParams<{ scheduleId: string }>();
+  const searchParams = useSearchParams();
   const [selectedPayment, setSelectedPayment] = useState("esewa");
   const schedule = allSchedules.find((s) => s.id === params.scheduleId);
-  const preferredSeats = searchParams.seats?.split(",") || [];
+  const preferredSeats = searchParams.get("seats")?.split(",") || [];
 
   if (!schedule || preferredSeats.length === 0) {
     notFound();
@@ -26,13 +25,14 @@ export default function PaymentPage({ searchParams }: PaymentPageProps) {
   const totalCost = preferredSeats.length * schedule.price;
 
   const route = allRoutes.find((r) => r.id === schedule.routeId);
+  const seatsParam = searchParams.get('seats');
 
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="mx-auto max-w-md">
         <div className="flex items-center mb-4">
           <Button variant="ghost" asChild className="mr-2">
-            <Link href={`/booking/${params.scheduleId}?seats=${searchParams.seats}`}>
+            <Link href={`/booking/${params.scheduleId}?seats=${seatsParam}`}>
               <ArrowLeft className="h-5 w-5" />
             </Link>
           </Button>
