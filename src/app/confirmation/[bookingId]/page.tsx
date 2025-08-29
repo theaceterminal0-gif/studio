@@ -8,7 +8,8 @@ import { ArrowLeft, Download, Ticket } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { allSchedules, allRoutes } from '@/lib/mock-data';
 import { cn } from '@/lib/utils';
-import React from 'react';
+import React, { useEffect } from 'react';
+import { BookingDetails } from '@/lib/types';
 
 type ConfirmationPageProps = {};
 
@@ -127,6 +128,35 @@ export default function ConfirmationPage({}: ConfirmationPageProps) {
   if (!route) notFound();
 
   const preferredSeats = seats?.split(',') || [];
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const newBooking: BookingDetails = {
+        bookingId,
+        schedule,
+        route,
+        date: date || new Date().toISOString(),
+        preferredSeats,
+        passengerName: passengerName || 'N/A',
+        passengerAge: passengerAge || 'N/A',
+        passengerGender: passengerGender || 'N/A',
+      };
+      
+      const storedBookingsRaw = localStorage.getItem('myBookings');
+      const storedBookings: BookingDetails[] = storedBookingsRaw ? JSON.parse(storedBookingsRaw) : [];
+
+      const existingBookingIndex = storedBookings.findIndex(b => b.bookingId === newBooking.bookingId);
+
+      if (existingBookingIndex > -1) {
+        storedBookings[existingBookingIndex] = newBooking;
+      } else {
+        storedBookings.push(newBooking);
+      }
+      
+      localStorage.setItem('myBookings', JSON.stringify(storedBookings));
+    }
+  }, [bookingId, schedule, route, date, preferredSeats, passengerName, passengerAge, passengerGender]);
+
 
   const handleDownload = () => {
       window.print();

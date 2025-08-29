@@ -3,8 +3,10 @@ import { BusCard } from "@/components/bus-card";
 import { allSchedules, allRoutes } from "@/lib/mock-data";
 import type { Schedule } from "@/lib/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { TicketPercent } from "lucide-react";
+import { TicketPercent, Ticket } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 type HomeProps = {
   searchParams: {
@@ -36,9 +38,16 @@ export default function Home({ searchParams }: HomeProps) {
   return (
     <div className="bg-primary">
       <div className="container mx-auto px-4 pt-4 pb-8">
-        <h1 className="mb-4 text-center text-2xl font-bold text-primary-foreground">
-          Search Bus
-        </h1>
+        <div className="flex justify-between items-center mb-4">
+            <h1 className="text-2xl font-bold text-primary-foreground">
+            Search Bus
+            </h1>
+            <Button variant="ghost" size="icon" asChild>
+                <Link href="/my-bookings">
+                    <Ticket className="h-6 w-6 text-primary-foreground" />
+                </Link>
+            </Button>
+        </div>
         <SearchForm />
       </div>
       <div className="bg-background rounded-t-3xl">

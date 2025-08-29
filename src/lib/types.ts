@@ -30,8 +30,12 @@ export type Route = {
 };
 
 export type BookingDetails = {
+  bookingId: string;
   schedule: Schedule;
   route: Route;
   date: string;
   preferredSeats: string[];
+  passengerName: string;
+  passengerAge: string;
+  passengerGender: string;
 };
