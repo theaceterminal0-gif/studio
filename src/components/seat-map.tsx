@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -66,7 +67,7 @@ export function SeatMap({ schedule }: { schedule: Schedule }) {
   };
 
   let seatCounter = 0;
-  const seatGrid = schedule.seatLayout.layout.map((row, rowIndex) => {
+  const seatGrid = Object.values(schedule.seatLayout.layout).map((row, rowIndex) => {
     return row.map((seatType, colIndex) => {
       if (seatType === "seat") {
         seatCounter++;

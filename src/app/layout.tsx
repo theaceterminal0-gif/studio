@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import { PT_Sans } from "next/font/google";
 import "./globals.css";
-import { Header } from "@/components/layout/header";
-import { Footer } from "@/components/layout/footer";
 import { Toaster } from "@/components/ui/toaster";
-import { Inter } from 'next/font/google'
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
-
+const ptSans = PT_Sans({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-pt-sans",
+});
 
 export const metadata: Metadata = {
   title: "Yatra Suraksha - Bus Booking Request System",
@@ -21,8 +22,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.variable} font-body antialiased`}>
-        <div className="relative flex min-h-screen flex-col">
+      <body className={`${ptSans.variable} font-body antialiased`}>
+        <div className="relative flex min-h-screen flex-col bg-background">
           {children}
         </div>
         <Toaster />

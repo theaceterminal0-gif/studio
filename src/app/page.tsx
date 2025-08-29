@@ -37,21 +37,23 @@ export default async function Home({ searchParams }: HomeProps) {
     : [];
 
   return (
-    <div className="bg-primary">
-      <div className="container mx-auto px-4 pt-4 pb-8">
-        <div className="flex justify-between items-center mb-4">
-            <h1 className="text-2xl font-bold text-primary-foreground">
-            Search Bus
-            </h1>
-            <Button variant="ghost" size="icon" asChild>
-                <Link href="/my-bookings">
-                    <Ticket className="h-6 w-6 text-primary-foreground" />
-                </Link>
-            </Button>
+    <main>
+      <div className="bg-primary">
+        <div className="container mx-auto px-4 pt-4 pb-8">
+          <div className="flex justify-between items-center mb-4">
+              <h1 className="text-2xl font-bold text-primary-foreground">
+              Search Bus
+              </h1>
+              <Button variant="ghost" size="icon" asChild>
+                  <Link href="/my-bookings">
+                      <Ticket className="h-6 w-6 text-primary-foreground" />
+                  </Link>
+              </Button>
+          </div>
+          <SearchForm routes={allRoutes} />
         </div>
-        <SearchForm routes={allRoutes} />
       </div>
-      <div className="bg-background rounded-t-3xl">
+      <div className="bg-background rounded-t-3xl -mt-4">
         <div className="container mx-auto px-4 py-8">
           {hasSearchParams ? (
             <div className="mt-2">
@@ -99,6 +101,6 @@ export default async function Home({ searchParams }: HomeProps) {
           )}
         </div>
       </div>
-    </div>
+    </main>
   );
 }
