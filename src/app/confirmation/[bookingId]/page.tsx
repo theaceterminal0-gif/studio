@@ -1,3 +1,6 @@
+
+"use client";
+
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
@@ -5,6 +8,7 @@ import { ArrowLeft, Download, Ticket } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { allSchedules, allRoutes } from '@/lib/mock-data';
 import { cn } from '@/lib/utils';
+import React from 'react';
 
 type ConfirmationPageProps = {
   params: { bookingId: string };
@@ -15,10 +19,13 @@ type ConfirmationPageProps = {
   };
 };
 
-const TicketShape = ({ className }: { className?: string }) => (
-    <div className={cn("bg-white text-gray-800 rounded-2xl shadow-lg relative", className)}>
-        <div className="absolute top-1/2 -translate-y-1/2 -left-5 w-10 h-10 bg-gray-900 rounded-full"></div>
-        <div className="absolute top-1/2 -translate-y-1/2 -right-5 w-10 h-10 bg-gray-900 rounded-full"></div>
+const TicketShape = ({ bookingId, schedule, route, preferredSeats, date }: { bookingId: string; schedule: any, route: any, preferredSeats: string[], date: string | null }) => {
+    const formattedDate = date ? new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'N/A';
+    
+    return (
+    <div id="ticket" className={cn("bg-white text-gray-800 rounded-2xl shadow-lg relative")}>
+        <div className="absolute top-1/2 -translate-y-1/2 -left-5 w-10 h-10 bg-gray-900 rounded-full print:bg-background"></div>
+        <div className="absolute top-1/2 -translate-y-1/2 -right-5 w-10 h-10 bg-gray-900 rounded-full print:bg-background"></div>
         <div className="p-8">
             {/* Top Part */}
             <div className="flex justify-between items-start pb-4">
@@ -32,15 +39,15 @@ const TicketShape = ({ className }: { className?: string }) => (
             {/* Route */}
             <div className="flex items-center justify-between my-4">
                 <div>
-                    <p className="text-4xl font-bold">KTM</p>
-                    <p className="text-gray-500">Kathmandu</p>
+                    <p className="text-4xl font-bold">{route.from.substring(0,3).toUpperCase()}</p>
+                    <p className="text-gray-500">{route.from}</p>
                 </div>
                  <div className="flex flex-col items-center">
                     <div className="w-full border-t-2 border-dashed border-gray-300"></div>
                 </div>
                  <div>
-                    <p className="text-4xl font-bold text-right">NPG</p>
-                    <p className="text-gray-500 text-right">Nepalgunj</p>
+                    <p className="text-4xl font-bold text-right">{route.to.substring(0,3).toUpperCase()}</p>
+                    <p className="text-gray-500 text-right">{route.to}</p>
                 </div>
             </div>
 
@@ -48,11 +55,11 @@ const TicketShape = ({ className }: { className?: string }) => (
              <div className="grid grid-cols-2 gap-x-4 gap-y-6 my-6 text-sm">
                 <div>
                     <p className="text-gray-500">Boarding Time</p>
-                    <p className="font-semibold">08:40 AM</p>
+                    <p className="font-semibold">{schedule.departure}</p>
                 </div>
                  <div>
                     <p className="text-gray-500">Departure</p>
-                    <p className="font-semibold">09:00 AM</p>
+                    <p className="font-semibold">{schedule.departure}</p>
                 </div>
                  <div>
                     <p className="text-gray-500">Passenger</p>
@@ -60,14 +67,14 @@ const TicketShape = ({ className }: { className?: string }) => (
                 </div>
                  <div>
                     <p className="text-gray-500">Date</p>
-                    <p className="font-semibold">21/04/2019</p>
+                    <p className="font-semibold">{formattedDate}</p>
                 </div>
             </div>
 
             {/* Separator */}
             <div className="border-t-2 border-dashed border-gray-300 my-4 -mx-8 relative">
-                 <div className="absolute -top-5 -left-5 w-10 h-10 bg-gray-900 rounded-full"></div>
-                 <div className="absolute -top-5 -right-5 w-10 h-10 bg-gray-900 rounded-full"></div>
+                 <div className="absolute -top-5 -left-5 w-10 h-10 bg-gray-900 rounded-full print:bg-background"></div>
+                 <div className="absolute -top-5 -right-5 w-10 h-10 bg-gray-900 rounded-full print:bg-background"></div>
             </div>
 
             {/* Bottom Part */}
@@ -79,16 +86,16 @@ const TicketShape = ({ className }: { className?: string }) => (
                     </div>
                      <div>
                         <p className="text-gray-500">Seat</p>
-                        <p className="font-semibold">21, 22</p>
+                        <p className="font-semibold">{preferredSeats.join(', ')}</p>
                     </div>
                 </div>
                 <div className="w-24 h-24 relative">
-                     <Image src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=YS-12345" alt="QR Code" width={100} height={100} />
+                     <Image src={`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${bookingId}`} alt="QR Code" width={100} height={100} />
                 </div>
             </div>
         </div>
     </div>
-);
+)};
 
 
 export default function ConfirmationPage({ params, searchParams }: ConfirmationPageProps) {
@@ -99,12 +106,18 @@ export default function ConfirmationPage({ params, searchParams }: ConfirmationP
   if (!schedule) notFound();
 
   const route = allRoutes.find(r => r.id === schedule.routeId);
+  if (!route) notFound();
+
   const preferredSeats = seats?.split(',') || [];
 
+  const handleDownload = () => {
+      window.print();
+  }
+
   return (
-    <div className="bg-gray-900 min-h-screen p-4 flex flex-col justify-center items-center">
-        <div className="w-full max-w-sm mx-auto">
-             <div className="flex justify-between items-center mb-6 text-white">
+    <div className="bg-gray-900 min-h-screen p-4 flex flex-col justify-center items-center print:bg-white print:p-0">
+        <div className="w-full max-w-sm mx-auto print:max-w-full print:m-0 print:p-0">
+             <div className="flex justify-between items-center mb-6 text-white print:hidden">
                 <Button variant="ghost" size="icon" asChild>
                     <Link href="/">
                         <ArrowLeft />
@@ -112,14 +125,14 @@ export default function ConfirmationPage({ params, searchParams }: ConfirmationP
                 </Button>
                 <h1 className="text-xl font-bold">Boarding Pass</h1>
                 <div className="w-10 h-10 rounded-full bg-gray-600 relative overflow-hidden">
-                     <Image src="https://i.pravatar.cc/150" alt="User" fill objectFit="cover" data-ai-hint="profile picture" />
+                     <Image src="https://i.pravatar.cc/150" alt="User" fill style={{objectFit: "cover"}} data-ai-hint="profile picture" />
                 </div>
             </div>
 
-            <TicketShape />
+            <TicketShape bookingId={bookingId} schedule={schedule} route={route} preferredSeats={preferredSeats} date={date || null} />
 
-            <div className="mt-8">
-                 <Button className="w-full h-14 text-lg bg-primary hover:bg-primary/90 text-primary-foreground">
+            <div className="mt-8 print:hidden">
+                 <Button onClick={handleDownload} className="w-full h-14 text-lg bg-primary hover:bg-primary/90 text-primary-foreground">
                     <Download className="mr-2"/>
                     Download Ticket
                 </Button>
