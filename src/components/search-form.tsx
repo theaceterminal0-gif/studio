@@ -25,8 +25,8 @@ import { allRoutes } from "@/lib/mock-data";
 
 export function SearchForm() {
   const router = useRouter();
-  const [from, setFrom] = React.useState<string | undefined>("Jamnagar");
-  const [to, setTo] = React.useState<string | undefined>("Ahmedabad");
+  const [from, setFrom] = React.useState<string | undefined>("Nepalgunj");
+  const [to, setTo] = React.useState<string | undefined>("Kathmandu");
   const [date, setDate] = React.useState<Date | undefined>(new Date("2019-04-21"));
 
   const uniqueLocations = Array.from(
