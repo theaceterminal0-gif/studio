@@ -12,15 +12,17 @@ import {
   Legend,
   Bar,
 } from "recharts";
+import { allSchedules, allRoutes } from "@/lib/mock-data";
 
 const salesData = [
-  { month: 'Jan', revenue: 4000 },
-  { month: 'Feb', revenue: 3000 },
-  { month: 'Mar', revenue: 5000 },
-  { month: 'Apr', revenue: 4500 },
-  { month: 'May', revenue: 6000 },
-  { month: 'Jun', revenue: 5500 },
+  { month: 'Jan', revenue: 40000 },
+  { month: 'Feb', revenue: 30000 },
+  { month: 'Mar', revenue: 50000 },
+  { month: 'Apr', revenue: 45000 },
+  { month: 'May', revenue: 60000 },
+  { month: 'Jun', revenue: 55000 },
 ];
+const totalRevenue = salesData.reduce((acc, curr) => acc + curr.revenue, 0);
 
 export default function AdminDashboardPage() {
     return (
@@ -32,7 +34,7 @@ export default function AdminDashboardPage() {
                         <DollarSign className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">₹45,231.89</div>
+                        <div className="text-2xl font-bold">₹{totalRevenue.toLocaleString()}</div>
                         <p className="text-xs text-muted-foreground">+20.1% from last month</p>
                     </CardContent>
                 </Card>
@@ -52,8 +54,8 @@ export default function AdminDashboardPage() {
                         <RouteIcon className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">128</div>
-                        <p className="text-xs text-muted-foreground">+19 from last month</p>
+                        <div className="text-2xl font-bold">{allRoutes.length}</div>
+                        <p className="text-xs text-muted-foreground">managed in the system</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -62,8 +64,8 @@ export default function AdminDashboardPage() {
                         <Bus className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">57</div>
-                        <p className="text-xs text-muted-foreground">+2 since last hour</p>
+                        <div className="text-2xl font-bold">{allSchedules.length}</div>
+                        <p className="text-xs text-muted-foreground">schedules running</p>
                     </CardContent>
                 </Card>
             </div>
