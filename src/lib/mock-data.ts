@@ -144,28 +144,30 @@ const generateSchedulesForRoutes = (routes: Route[]): Schedule[] => {
   const schedules: Schedule[] = [];
   routes.forEach((route, index) => {
     // For each route, create at least one schedule
-    const numSchedules = 1 + Math.floor(Math.random() * 2); // 1 to 2 schedules per route
+    const numSchedules = 1 + (index % 2); // 1 to 2 schedules per route, deterministically
 
     for (let i = 0; i < numSchedules; i++) {
-      const departureHour = Math.floor(Math.random() * 12) + 6; // 6 AM to 5 PM
-      const departureMinutes = Math.random() > 0.5 ? 30 : 0;
+      const departureHour = 6 + (index % 12); // 6 AM to 5 PM, deterministically
+      const departureMinutes = (i % 2 === 0) ? 0 : 30;
       const departureTime = `${departureHour.toString().padStart(2, '0')}:${departureMinutes.toString().padStart(2, '0')}`;
 
-      const durationHours = Math.floor(Math.random() * 8) + 4; // 4 to 11 hours
+      const durationHours = 4 + (index % 8); // 4 to 11 hours, deterministically
       const arrivalHour = (departureHour + durationHours) % 24;
       const arrivalTime = `${arrivalHour.toString().padStart(2, '0')}:${departureMinutes.toString().padStart(2, '0')}`;
+      
+      const price = 500 + (index * 10) + (i * 50);
 
       schedules.push({
         id: `S${index * 2 + i + 1}`,
         routeId: route.id,
         operator: {
-          name: operators[Math.floor(Math.random() * operators.length)],
+          name: operators[index % operators.length],
         },
         departure: departureTime,
         arrival: arrivalTime,
         duration: `${durationHours} hours`,
-        price: Math.floor(Math.random() * 1000) + 500,
-        amenities: amenities[Math.floor(Math.random() * amenities.length)],
+        price: price,
+        amenities: amenities[index % amenities.length],
         seatLayout: defaultSeatLayout,
       });
     }
