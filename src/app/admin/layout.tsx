@@ -49,43 +49,43 @@ export default function AdminLayout({
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <Link href="/admin" legacyBehavior passHref>
-                <SidebarMenuButton as="a" isActive={isActive("/admin")}>
+              <Link href="/admin">
+                <SidebarMenuButton isActive={isActive("/admin")}>
                   <Home /> Dashboard
                 </SidebarMenuButton>
               </Link>
             </SidebarMenuItem>
              <SidebarMenuItem>
-              <Link href="/admin/routes" legacyBehavior passHref>
-                <SidebarMenuButton as="a" isActive={isActive("/admin/routes")}>
+              <Link href="/admin/routes">
+                <SidebarMenuButton isActive={isActive("/admin/routes")}>
                   <RouteIcon /> Routes
                 </SidebarMenuButton>
               </Link>
             </SidebarMenuItem>
              <SidebarMenuItem>
-               <Link href="/admin/buses" legacyBehavior passHref>
-                <SidebarMenuButton as="a" isActive={isActive("/admin/buses")}>
+               <Link href="/admin/buses">
+                <SidebarMenuButton isActive={isActive("/admin/buses")}>
                   <Bus /> Buses
                 </SidebarMenuButton>
               </Link>
             </SidebarMenuItem>
              <SidebarMenuItem>
-              <Link href="/admin/agencies" legacyBehavior passHref>
-                <SidebarMenuButton as="a" isActive={isActive("/admin/agencies")}>
+              <Link href="/admin/agencies">
+                <SidebarMenuButton isActive={isActive("/admin/agencies")}>
                   <Building /> Agencies
                 </SidebarMenuButton>
               </Link>
             </SidebarMenuItem>
              <SidebarMenuItem>
-              <Link href="/admin/bookings" legacyBehavior passHref>
-                <SidebarMenuButton as="a" isActive={isActive("/admin/bookings")}>
+              <Link href="/admin/bookings">
+                <SidebarMenuButton isActive={isActive("/admin/bookings")}>
                   <Ticket /> Bookings
                 </SidebarMenuButton>
               </Link>
             </SidebarMenuItem>
              <SidebarMenuItem>
-              <Link href="/admin/reports" legacyBehavior passHref>
-                <SidebarMenuButton as="a" isActive={isActive("/admin/reports")}>
+              <Link href="/admin/reports">
+                <SidebarMenuButton isActive={isActive("/admin/reports")}>
                   <BarChart /> Reports
                 </SidebarMenuButton>
               </Link>
@@ -95,8 +95,8 @@ export default function AdminLayout({
         <SidebarFooter>
            <SidebarMenu>
              <SidebarMenuItem>
-              <Link href="/admin/settings" legacyBehavior passHref>
-                <SidebarMenuButton as="a" isActive={isActive("/admin/settings")}>
+              <Link href="/admin/settings">
+                <SidebarMenuButton isActive={isActive("/admin/settings")}>
                   <Settings /> Settings
                 </SidebarMenuButton>
               </Link>
