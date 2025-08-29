@@ -7,9 +7,14 @@ import { allSchedules, allRoutes } from "./mock-data";
 export async function createBookingRequest(formData: FormData) {
   const scheduleId = formData.get("scheduleId") as string;
   const preferredSeatsStr = formData.get("preferredSeats") as string;
+  const date = formData.get("date") as string;
+
+  // Passenger details from the form
   const passengerName = formData.get("passengerName") as string;
   const passengerPhone = formData.get("passengerPhone") as string;
-  const date = formData.get("date") as string;
+  const passengerAge = formData.get("passengerAge") as string;
+  const passengerGender = formData.get("passengerGender") as string;
+  const passengerEmail = formData.get("passengerEmail") as string;
 
   const schedule = allSchedules.find((s) => s.id === scheduleId);
   if (!schedule) {
@@ -48,5 +53,14 @@ export async function createBookingRequest(formData: FormData) {
   // Simulate creating a booking request in the database
   const bookingId = `YS-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
 
-  redirect(`/confirmation/${bookingId}?scheduleId=${scheduleId}&seats=${preferredSeatsStr}&date=${date}`);
+  const searchParams = new URLSearchParams({
+    scheduleId,
+    seats: preferredSeatsStr,
+    date,
+    passengerName,
+    passengerAge,
+    passengerGender,
+  });
+
+  redirect(`/confirmation/${bookingId}?${searchParams.toString()}`);
 }

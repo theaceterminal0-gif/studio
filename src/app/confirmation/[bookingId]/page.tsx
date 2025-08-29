@@ -12,7 +12,16 @@ import React from 'react';
 
 type ConfirmationPageProps = {};
 
-const TicketShape = ({ bookingId, schedule, route, preferredSeats, date }: { bookingId: string; schedule: any, route: any, preferredSeats: string[], date: string | null }) => {
+const TicketShape = ({ bookingId, schedule, route, preferredSeats, date, passengerName, passengerAge, passengerGender }: { 
+    bookingId: string; 
+    schedule: any, 
+    route: any, 
+    preferredSeats: string[], 
+    date: string | null,
+    passengerName: string | null,
+    passengerAge: string | null,
+    passengerGender: string | null,
+}) => {
     const formattedDate = date ? new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'N/A';
     
     return (
@@ -56,11 +65,19 @@ const TicketShape = ({ bookingId, schedule, route, preferredSeats, date }: { boo
                 </div>
                  <div>
                     <p className="text-gray-500">Passenger</p>
-                    <p className="font-semibold">John Doe</p>
+                    <p className="font-semibold">{passengerName || 'N/A'}</p>
                 </div>
                  <div>
                     <p className="text-gray-500">Date</p>
                     <p className="font-semibold">{formattedDate}</p>
+                </div>
+                <div>
+                    <p className="text-gray-500">Age</p>
+                    <p className="font-semibold">{passengerAge || 'N/A'}</p>
+                </div>
+                 <div>
+                    <p className="text-gray-500">Gender</p>
+                    <p className="font-semibold capitalize">{passengerGender || 'N/A'}</p>
                 </div>
             </div>
 
@@ -99,6 +116,9 @@ export default function ConfirmationPage({}: ConfirmationPageProps) {
   const scheduleId = searchParams.get('scheduleId');
   const seats = searchParams.get('seats');
   const date = searchParams.get('date');
+  const passengerName = searchParams.get('passengerName');
+  const passengerAge = searchParams.get('passengerAge');
+  const passengerGender = searchParams.get('passengerGender');
   
   const schedule = allSchedules.find(s => s.id === scheduleId);
   if (!schedule) notFound();
@@ -127,7 +147,16 @@ export default function ConfirmationPage({}: ConfirmationPageProps) {
                 </div>
             </div>
 
-            <TicketShape bookingId={bookingId} schedule={schedule} route={route} preferredSeats={preferredSeats} date={date || null} />
+            <TicketShape 
+                bookingId={bookingId} 
+                schedule={schedule} 
+                route={route} 
+                preferredSeats={preferredSeats} 
+                date={date || null}
+                passengerName={passengerName}
+                passengerAge={passengerAge}
+                passengerGender={passengerGender}
+            />
 
             <div className="mt-8 print:hidden">
                  <Button onClick={handleDownload} className="w-full h-14 text-lg bg-primary hover:bg-primary/90 text-primary-foreground">

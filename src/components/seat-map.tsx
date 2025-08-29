@@ -53,6 +53,18 @@ export function SeatMap({ schedule }: { schedule: Schedule }) {
     });
   };
 
+  const handleProceedToPayment = () => {
+    if (selectedSeats.length === 0) {
+      toast({
+        title: "No Seats Selected",
+        description: "Please select at least one seat to continue.",
+        variant: "destructive",
+      });
+      return;
+    }
+    router.push(`/payment/${schedule.id}?seats=${selectedSeats.join(",")}`);
+  };
+
   let seatCounter = 0;
   const seatGrid = schedule.seatLayout.layout.map((row, rowIndex) => {
     return row.map((seatType, colIndex) => {
@@ -121,7 +133,6 @@ export function SeatMap({ schedule }: { schedule: Schedule }) {
     });
   });
 
-  const canProceed = selectedSeats.length > 0;
   const totalCost = selectedSeats.length * schedule.price;
 
   return (
@@ -179,20 +190,13 @@ export function SeatMap({ schedule }: { schedule: Schedule }) {
                 <span className="text-muted-foreground">Selected Seat</span>
                 <span className="font-semibold">{selectedSeats.join(', ')}</span>
             </div>
-             <div className="flex justify-between">
-                <span className="text-muted-foreground">Passenger Name</span>
-                <span className="font-semibold">John Doe</span>
-            </div>
         </div>
 
         <Button
-            asChild
+            onClick={handleProceedToPayment}
             className="w-full mt-4 h-12"
-            disabled={!canProceed}
         >
-            <Link href={`/payment/${schedule.id}?seats=${selectedSeats.join(',')}`}>
             Pay Now
-            </Link>
         </Button>
     </div>
   );
