@@ -114,7 +114,7 @@ const defaultSeatLayout: SeatLayout = {
     ["driver", "empty", "aisle", "seat", "empty"],
     ["seat", "seat", "aisle", "seat", "seat"],
     ["seat", "seat", "aisle", "seat", "seat"],
-    ["seat", "seat", "aisle", "door", "door"],
+    ["door", "door", "aisle", "seat", "seat"],
     ["seat", "seat", "aisle", "seat", "seat"],
     ["seat", "seat", "aisle", "seat", "seat"],
     ["seat", "seat", "seat", "seat", "seat"],
