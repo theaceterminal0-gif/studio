@@ -121,70 +121,59 @@ const defaultSeatLayout: SeatLayout = {
   ],
 };
 
+const operators = [
+  "Sagarmatha Yatayat",
+  "Pokhara Express",
+  "Annapurna Travels",
+  "Jungle Safari Bus",
+  "Buddha Darshan",
+  "Lumbini Metro",
+  "Nepalgunj Super",
+  "Rara Deluxe",
+];
+
+const amenities: Amenity[][] = [
+  ["AC", "WiFi", "Water Bottle"],
+  ["AC", "WiFi"],
+  ["AC", "Water Bottle"],
+  ["WiFi", "Charging Port"],
+  ["AC", "WiFi", "Charging Port", "Luggage"],
+];
+
+const generateSchedulesForRoutes = (routes: Route[]): Schedule[] => {
+  const schedules: Schedule[] = [];
+  routes.forEach((route, index) => {
+    // For each route, create at least one schedule
+    const numSchedules = 1 + Math.floor(Math.random() * 2); // 1 to 2 schedules per route
+
+    for (let i = 0; i < numSchedules; i++) {
+      const departureHour = Math.floor(Math.random() * 12) + 6; // 6 AM to 5 PM
+      const departureMinutes = Math.random() > 0.5 ? 30 : 0;
+      const departureTime = `${departureHour.toString().padStart(2, '0')}:${departureMinutes.toString().padStart(2, '0')}`;
+
+      const durationHours = Math.floor(Math.random() * 8) + 4; // 4 to 11 hours
+      const arrivalHour = (departureHour + durationHours) % 24;
+      const arrivalTime = `${arrivalHour.toString().padStart(2, '0')}:${departureMinutes.toString().padStart(2, '0')}`;
+
+      schedules.push({
+        id: `S${index * 2 + i + 1}`,
+        routeId: route.id,
+        operator: {
+          name: operators[Math.floor(Math.random() * operators.length)],
+        },
+        departure: departureTime,
+        arrival: arrivalTime,
+        duration: `${durationHours} hours`,
+        price: Math.floor(Math.random() * 1000) + 500,
+        amenities: amenities[Math.floor(Math.random() * amenities.length)],
+        seatLayout: defaultSeatLayout,
+      });
+    }
+  });
+  return schedules;
+};
+
+
 export const allSchedules: Schedule[] = [
-  {
-    id: "S1",
-    routeId: "JMN-ABD",
-    operator: {
-      name: "Sagarmatha Yatayat",
-    },
-    departure: "01:00 AM",
-    arrival: "07:00 AM",
-    duration: "6 Hour",
-    price: 212,
-    amenities: ["AC", "WiFi", "Water Bottle"],
-    seatLayout: defaultSeatLayout,
-  },
-  {
-    id: "S2",
-    routeId: "JMN-ABD",
-    operator: {
-      name: "Pokhara Express",
-    },
-    departure: "02:30 AM",
-    arrival: "09:00 AM",
-    duration: "6.5 Hour",
-    price: 193,
-    amenities: ["WiFi", "Charging Port", "Luggage"],
-    seatLayout: defaultSeatLayout,
-  },
-  {
-    id: "S3",
-    routeId: "JMN-ABD",
-    operator: {
-      name: "Annapurna Travels",
-    },
-    departure: "06:00 AM",
-    arrival: "12:00 PM",
-    duration: "6 Hour",
-    price: 187,
-    amenities: ["AC", "Water Bottle"],
-    seatLayout: defaultSeatLayout,
-  },
-  {
-    id: "S4",
-    routeId: "KTM-CTR",
-    operator: {
-      name: "Jungle Safari Bus",
-    },
-    departure: "07:30",
-    arrival: "12:30",
-    duration: "5 hours",
-    price: 800,
-    amenities: ["AC", "WiFi"],
-    seatLayout: defaultSeatLayout,
-  },
-  {
-    id: "S5",
-    routeId: "KTM-LBN",
-    operator: {
-      name: "Buddha Darshan",
-    },
-    departure: "19:00",
-    arrival: "04:00",
-    duration: "9 hours",
-    price: 1500,
-    amenities: ["AC", "WiFi", "Water Bottle", "Charging Port", "Luggage"],
-    seatLayout: defaultSeatLayout,
-  },
+    ...generateSchedulesForRoutes(allRoutes),
 ];
