@@ -11,12 +11,35 @@ import {
   deleteDoc,
   query,
   orderBy,
+  writeBatch,
 } from "firebase/firestore";
 import type { Route } from "@/lib/types";
+import { allRoutes as mockRoutes } from "@/lib/mock-data";
+
+async function seedRoutes() {
+    const routesCol = collection(db, "routes");
+    const snapshot = await getDocs(routesCol);
+    if (snapshot.empty) {
+        console.log("No routes found, seeding database...");
+        const batch = writeBatch(db);
+        mockRoutes.forEach(route => {
+            // we remove the ID because firestore will generate one.
+            const { id, ...data } = route; 
+            const docRef = doc(routesCol);
+            batch.set(docRef, data);
+        });
+        await batch.commit();
+        console.log("Seeding complete.");
+    } else {
+        console.log("Routes collection already has data.");
+    }
+}
+
 
 // Note: In a real-world application, you'd want to add error handling and validation.
-
 export async function getRoutes(): Promise<Route[]> {
+  await seedRoutes(); // Seed the database if it's empty.
+
   const routesCol = collection(db, "routes");
   const q = query(routesCol, orderBy("from"));
   const routeSnapshot = await getDocs(q);
