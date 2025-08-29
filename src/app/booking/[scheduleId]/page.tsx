@@ -19,21 +19,17 @@ export default function BookingPage({ params }: BookingPageProps) {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <div className="mx-auto max-w-4xl">
-        <Button variant="ghost" asChild className="mb-4">
-          <Link href="/">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Search
-          </Link>
-        </Button>
+      <div className="mx-auto max-w-md">
+        <div className="flex items-center mb-4">
+            <Button variant="ghost" asChild className="mr-2">
+            <Link href="/">
+                <ArrowLeft className="h-5 w-5" />
+            </Link>
+            </Button>
+            <h1 className="text-xl font-bold">Select Seat</h1>
+        </div>
         <Card className="shadow-lg">
-          <CardHeader>
-            <CardTitle className="text-2xl font-headline">Request Your Seat</CardTitle>
-            <CardDescription>
-              Bus: {schedule.operator.name} ({route?.from} to {route?.to})
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+          <CardContent className="p-4">
             <SeatMap schedule={schedule} />
           </CardContent>
         </Card>

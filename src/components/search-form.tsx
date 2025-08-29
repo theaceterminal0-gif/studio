@@ -22,12 +22,13 @@ import {
 } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 import { allRoutes } from "@/lib/mock-data";
+import { Input } from "@/components/ui/input";
 
 export function SearchForm() {
   const router = useRouter();
-  const [from, setFrom] = React.useState<string | undefined>();
-  const [to, setTo] = React.useState<string | undefined>();
-  const [date, setDate] = React.useState<Date | undefined>(new Date());
+  const [from, setFrom] = React.useState<string | undefined>("Jamnagar");
+  const [to, setTo] = React.useState<string | undefined>("Ahmedabad");
+  const [date, setDate] = React.useState<Date | undefined>(new Date("2019-04-21"));
 
   const uniqueLocations = Array.from(
     new Set(allRoutes.flatMap((r) => [r.from, r.to]))
@@ -52,62 +53,42 @@ export function SearchForm() {
 
   return (
     <Card className="shadow-lg">
-      <CardContent className="p-4 md:p-6">
+      <CardContent className="p-4">
         <form
           onSubmit={handleSearch}
-          className="grid grid-cols-1 items-end gap-4 md:grid-cols-10"
+          className="grid grid-cols-1 gap-4"
         >
-          <div className="md:col-span-3">
-            <label className="mb-2 block text-sm font-medium">From</label>
-            <Select value={from} onValueChange={setFrom}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select origin" />
-              </SelectTrigger>
-              <SelectContent>
-                {uniqueLocations.map((loc) => (
-                  <SelectItem key={loc} value={loc}>
-                    {loc}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="hidden md:flex justify-center items-end h-10">
-            <Button variant="ghost" size="icon" type="button" onClick={handleSwap}>
-              <ArrowRightLeft className="h-4 w-4" />
-            </Button>
+          <div className="relative">
+            <div className="space-y-2">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-muted-foreground">From</label>
+                <Input value={from} onChange={(e) => setFrom(e.target.value)} placeholder="Select origin" className="bg-card border-0" />
+              </div>
+              <div className="border-t border-border" />
+              <div>
+                <label className="mb-1 block text-xs font-medium text-muted-foreground">To</label>
+                <Input value={to} onChange={(e) => setTo(e.target.value)} placeholder="Select destination" className="bg-card border-0" />
+              </div>
+            </div>
+            <div className="absolute top-1/2 -translate-y-1/2 right-2">
+              <Button variant="ghost" size="icon" type="button" onClick={handleSwap}>
+                <ArrowRightLeft className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
           
-          <div className="md:col-span-3">
-            <label className="mb-2 block text-sm font-medium">To</label>
-            <Select value={to} onValueChange={setTo}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select destination" />
-              </SelectTrigger>
-              <SelectContent>
-                {uniqueLocations.map((loc) => (
-                  <SelectItem key={loc} value={loc}>
-                    {loc}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          
-          <div className="md:col-span-2">
-            <label className="mb-2 block text-sm font-medium">Date</label>
-            <Popover>
+          <div className="grid grid-cols-2 gap-2">
+             <Popover>
               <PopoverTrigger asChild>
                 <Button
                   variant={"outline"}
                   className={cn(
-                    "w-full justify-start text-left font-normal",
+                    "w-full justify-start text-left font-normal h-auto flex flex-col items-start p-2 bg-card border-0",
                     !date && "text-muted-foreground"
                   )}
                 >
-                  <CalendarIcon className="mr-2 h-4 w-4" />
-                  {date ? format(date, "PPP") : <span>Pick a date</span>}
+                  <span className="text-xs text-muted-foreground">Departure Date</span>
+                  {date ? format(date, "d-MMM-yyyy") : <span>Pick a date</span>}
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0">
@@ -120,9 +101,13 @@ export function SearchForm() {
                 />
               </PopoverContent>
             </Popover>
+             <div className="flex gap-1">
+                <Button variant="outline" className="flex-1 bg-card border-0 text-muted-foreground">Today</Button>
+                <Button variant="outline" className="flex-1 bg-card border-0 text-muted-foreground">Tomorrow</Button>
+            </div>
           </div>
           
-          <Button type="submit" className="w-full md:col-span-1 h-10">
+          <Button type="submit" className="w-full h-12 text-lg">
             Search
           </Button>
         </form>

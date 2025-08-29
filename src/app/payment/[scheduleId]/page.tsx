@@ -1,16 +1,11 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, User, Mail, Phone, Ticket, Wallet } from "lucide-react";
+import { ArrowLeft, User, Mail, Phone, Ticket, Wallet, CreditCard } from "lucide-react";
 import { allSchedules, allRoutes } from "@/lib/mock-data";
 import { createBookingRequest } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import Image from "next/image";
 
 type PaymentPageProps = {
   params: { scheduleId: string };
@@ -24,132 +19,81 @@ export default function PaymentPage({ params, searchParams }: PaymentPageProps) 
   if (!schedule || preferredSeats.length === 0) {
     notFound();
   }
+  const totalCost = preferredSeats.length * schedule.price;
 
   const route = allRoutes.find((r) => r.id === schedule.routeId);
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <div className="mx-auto max-w-4xl">
-        <Button variant="ghost" asChild className="mb-4">
-          <Link href={`/booking/${params.scheduleId}`}>
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Seat Selection
-          </Link>
-        </Button>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div>
+      <div className="mx-auto max-w-md">
+         <div className="flex items-center mb-4">
+            <Button variant="ghost" asChild className="mr-2">
+             <Link href={`/booking/${params.scheduleId}?seats=${searchParams.seats}`}>
+                <ArrowLeft className="h-5 w-5" />
+            </Link>
+            </Button>
+            <h1 className="text-xl font-bold">Payment</h1>
+        </div>
+
+        <div className="space-y-6">
+            <div className="flex gap-4">
+                <div className="w-12 h-12 flex items-center justify-center rounded-lg border bg-card text-muted-foreground">
+                    <p className="text-2xl">+</p>
+                </div>
+                <div className="relative w-64 h-40 rounded-xl bg-primary text-primary-foreground p-4 flex flex-col justify-between">
+                    <p className="font-semibold">VISA</p>
+                    <div>
+                        <p className="text-xl tracking-widest">XXXX 4567</p>
+                        <p className="text-sm">Expiry 12/24</p>
+                    </div>
+                </div>
+                 <div className="relative w-64 h-40 rounded-xl bg-secondary text-secondary-foreground p-4 flex flex-col justify-between">
+                    <p className="font-semibold">VISA</p>
+                    <div>
+                        <p className="text-xl tracking-widest">XXXX</p>
+                        <p className="text-sm">Expiry 12/24</p>
+                    </div>
+                </div>
+            </div>
+            
             <Card>
               <CardHeader>
-                <CardTitle className="font-headline text-2xl">Passenger Details</CardTitle>
-                <CardDescription>Enter your information to proceed.</CardDescription>
+                <CardTitle className="font-headline">Travel Summary</CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                        <p className="text-muted-foreground">Passenger Name</p>
+                        <p className="font-semibold">John Doe</p>
+                    </div>
+                    <div>
+                        <p className="text-muted-foreground">Number of Tickets</p>
+                        <p className="font-semibold">{preferredSeats.length} Tickets</p>
+                    </div>
+                     <div>
+                        <p className="text-muted-foreground">Ticket Price</p>
+                        <p className="font-semibold">₹ {schedule.price.toLocaleString()}</p>
+                    </div>
+                     <div>
+                        <p className="text-muted-foreground">Total Price</p>
+                        <p className="font-semibold">₹ {totalCost.toLocaleString()}</p>
+                    </div>
+                </div>
+
                 <form action={createBookingRequest}>
                   <input type="hidden" name="scheduleId" value={schedule.id} />
                   <input type="hidden" name="preferredSeats" value={preferredSeats.join(",")} />
                   <input type="hidden" name="date" value={new Date().toISOString().split("T")[0]} />
-
-                  <div className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="name">Full Name</Label>
-                      <div className="relative">
-                        <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input id="name" name="passengerName" placeholder="e.g. Jane Doe" required className="pl-9" />
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="phone">Phone Number</Label>
-                      <div className="relative">
-                        <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input id="phone" name="passengerPhone" type="tel" placeholder="e.g. 98xxxxxxxx" required className="pl-9" />
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="email">Email Address</Label>
-                       <div className="relative">
-                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input id="email" name="passengerEmail" type="email" placeholder="e.g. jane@example.com" required className="pl-9" />
-                      </div>
-                    </div>
-                  </div>
-                
-                  <Separator className="my-6" />
-
-                  <h3 className="text-lg font-semibold mb-4">Select Payment Method</h3>
-                  <div className="flex gap-4 mb-6">
-                    <Button variant="outline" className="flex-1 h-16 flex-col gap-2">
-                        <Image data-ai-hint="payment processor logo" src="https://picsum.photos/32/32" alt="eSewa" width={24} height={24} />
-                        eSewa
-                    </Button>
-                    <Button variant="outline" className="flex-1 h-16 flex-col gap-2">
-                        <Image data-ai-hint="payment processor logo" src="https://picsum.photos/32/32" alt="Khalti" width={24} height={24} />
-                        Khalti
-                    </Button>
-                     <Button variant="outline" className="flex-1 h-16 flex-col gap-2">
-                        <Wallet className="h-6 w-6" />
-                        Card
-                    </Button>
-                  </div>
-                  
-                  <Alert>
-                    <Ticket className="h-4 w-4" />
-                    <AlertTitle>Important!</AlertTitle>
-                    <AlertDescription>
-                      Payment confirms your booking request. Actual seat assignment will be confirmed by the operator within 15 minutes.
-                    </AlertDescription>
-                  </Alert>
-
-                  <Button type="submit" className="w-full mt-6">
-                    Pay Rs {schedule.price.toLocaleString()} & Request Booking
+                  <input type="hidden" name="passengerName" value="John Doe" />
+                  <input type="hidden" name="passengerPhone" value="9800000000" />
+                  <input type="hidden" name="passengerEmail" value="john.doe@example.com" />
+                  <Button type="submit" className="w-full mt-4 h-12">
+                    Pay Now
                   </Button>
                 </form>
               </CardContent>
             </Card>
           </div>
-
-          <div className="space-y-8">
-            <Card className="sticky top-24">
-              <CardHeader>
-                <CardTitle className="font-headline">Travel Summary</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <p className="text-sm text-muted-foreground">Bus Operator</p>
-                  <p className="font-semibold">{schedule.operator.name}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Route</p>
-                  <p className="font-semibold">{route?.from} → {route?.to}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Departure</p>
-                  <p className="font-semibold">{schedule.departure}, {new Date().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
-                </div>
-                <Separator />
-                <div>
-                    <p className="text-sm text-muted-foreground mb-2">Seat Request</p>
-                    <div className="flex flex-wrap gap-2">
-                        {preferredSeats.map((seat) => (
-                          <Badge key={seat} variant="default">{seat}</Badge>
-                        ))}
-                    </div>
-                     <p className="text-xs text-muted-foreground mt-2">Subject to availability. Final seat will be confirmed by operator.</p>
-                </div>
-                <Separator />
-                <div className="space-y-2">
-                    <div className="flex justify-between">
-                        <span className="text-muted-foreground">Ticket Price</span>
-                        <span>Rs {schedule.price.toLocaleString()}</span>
-                    </div>
-                     <div className="flex justify-between font-bold text-lg">
-                        <span>Total Amount</span>
-                        <span>Rs {schedule.price.toLocaleString()}</span>
-                    </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
       </div>
     </div>
   );

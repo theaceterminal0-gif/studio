@@ -30,32 +30,28 @@ export default function Home({ searchParams }: HomeProps) {
   });
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="mx-auto max-w-4xl">
-        <h1 className="mb-2 text-center text-4xl font-bold font-headline text-primary">
-          Yatra Suraksha
+    <div className="bg-primary">
+      <div className="container mx-auto px-4 pt-4 pb-8">
+      <h1 className="mb-4 text-center text-2xl font-bold text-primary-foreground">
+          Search Bus
         </h1>
-        <p className="mb-8 text-center text-lg text-muted-foreground">
-          Your reliable partner for bus travel in Nepal.
-        </p>
-
         <SearchForm />
-
-        <div className="mt-12">
-          <h2 className="text-2xl font-bold font-headline">
-            {from && to ? `Available Buses: ${from} to ${to}` : "Popular Routes"}
-          </h2>
-          {searchResults.length > 0 ? (
-            <div className="mt-6 grid gap-6">
-              {searchResults.map((schedule) => (
-                <BusCard key={schedule.id} schedule={schedule} />
-              ))}
-            </div>
-          ) : (
-            <p className="mt-6 text-center text-muted-foreground bg-card p-8 rounded-lg">
-              No buses found for the selected route. Please try a different search.
-            </p>
-          )}
+      </div>
+      <div className="bg-background rounded-t-3xl">
+        <div className="container mx-auto px-4 py-8">
+          <div className="mt-2">
+            {searchResults.length > 0 ? (
+              <div className="grid gap-4">
+                {searchResults.map((schedule) => (
+                  <BusCard key={schedule.id} schedule={schedule} />
+                ))}
+              </div>
+            ) : (
+              <p className="mt-6 text-center text-muted-foreground bg-card p-8 rounded-lg">
+                No buses found for the selected route. Please try a different search.
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </div>
