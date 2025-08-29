@@ -22,7 +22,6 @@ import {
 } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 import { allRoutes } from "@/lib/mock-data";
-import { Input } from "@/components/ui/input";
 
 export function SearchForm() {
   const router = useRouter();
@@ -32,7 +31,7 @@ export function SearchForm() {
 
   const uniqueLocations = Array.from(
     new Set(allRoutes.flatMap((r) => [r.from, r.to]))
-  );
+  ).sort();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,12 +61,34 @@ export function SearchForm() {
             <div className="space-y-2">
               <div>
                 <label className="mb-1 block text-xs font-medium text-muted-foreground">From</label>
-                <Input value={from} onChange={(e) => setFrom(e.target.value)} placeholder="Select origin" className="bg-card border-0" />
+                <Select value={from} onValueChange={setFrom}>
+                  <SelectTrigger className="bg-card border-0">
+                    <SelectValue placeholder="Select origin" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {uniqueLocations.map((location) => (
+                      <SelectItem key={location} value={location}>
+                        {location}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="border-t border-border" />
               <div>
                 <label className="mb-1 block text-xs font-medium text-muted-foreground">To</label>
-                <Input value={to} onChange={(e) => setTo(e.target.value)} placeholder="Select destination" className="bg-card border-0" />
+                 <Select value={to} onValueChange={setTo}>
+                  <SelectTrigger className="bg-card border-0">
+                    <SelectValue placeholder="Select destination" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {uniqueLocations.map((location) => (
+                      <SelectItem key={location} value={location}>
+                        {location}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
             <div className="absolute top-1/2 -translate-y-1/2 right-2">
