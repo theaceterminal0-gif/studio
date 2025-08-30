@@ -9,6 +9,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { sendWhatsAppMessage } from '@/services/whatsapp';
 
 const AutomateBookingRequestMessagingInputSchema = z.object({
   agencyId: z.string().describe('The ID of the bus agency.'),
@@ -71,6 +72,20 @@ const automateBookingRequestMessagingFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await prompt(input);
+    
+    if (output?.shouldSendRequest) {
+      try {
+        // In a real app, you would get the agency's phone number from your database.
+        const agencyPhoneNumber = "+1234567890"; // Placeholder phone number
+        await sendWhatsAppMessage(agencyPhoneNumber, output.message);
+        console.log("WhatsApp message sent successfully.");
+      } catch (error) {
+        console.error("Failed to send WhatsApp message:", error);
+        // You might want to add more robust error handling here,
+        // but we don't want to fail the whole booking if the message fails.
+      }
+    }
+
     return output!;
   }
 );
