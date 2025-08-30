@@ -1,8 +1,8 @@
+
 import type { Metadata } from "next";
 import { PT_Sans } from "next/font/google";
 import "./globals.css";
-import { Toaster } from "@/components/ui/toaster";
-import { AuthProvider } from "@/components/auth-provider";
+import { AppBody } from "@/components/layout/app-body";
 
 const ptSans = PT_Sans({
   subsets: ["latin"],
@@ -24,12 +24,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${ptSans.variable} font-body antialiased`}>
-        <AuthProvider>
-          <div className="relative flex min-h-screen flex-col bg-background">
-            {children}
-          </div>
-          <Toaster />
-        </AuthProvider>
+        <AppBody>{children}</AppBody>
       </body>
     </html>
   );
