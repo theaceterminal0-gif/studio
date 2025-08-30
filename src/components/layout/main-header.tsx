@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "../ui/skeleton";
+import { InstallPwaButton } from "../install-pwa-button";
 
 export function MainHeader() {
   const { user, loading } = useAuth();
@@ -26,14 +27,16 @@ export function MainHeader() {
   
   if (loading) {
       return (
-          <div className="flex justify-end items-center">
+          <div className="flex justify-end items-center gap-2">
               <Skeleton className="h-8 w-24" />
+              <Skeleton className="h-10 w-10 rounded-full" />
           </div>
       )
   }
 
   return (
-    <header className="flex justify-end items-center">
+    <header className="flex justify-end items-center gap-2">
+        <InstallPwaButton />
         {user ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
