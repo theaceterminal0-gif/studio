@@ -14,6 +14,8 @@ export const metadata: Metadata = {
   title: "Yatra Suraksha - Bus Booking Request System",
   description:
     "Request and book bus tickets in Nepal with a unique seat request system. Yatra Suraksha ensures a smooth journey.",
+  manifest: "/manifest.json",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({
