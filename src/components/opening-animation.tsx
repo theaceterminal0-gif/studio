@@ -20,7 +20,8 @@ export function OpeningAnimation({ onAnimationEnd }: { onAnimationEnd: () => voi
         return () => timers.forEach(clearTimeout);
     }, [onAnimationEnd]);
 
-    const pathD = "M 150 150 C 250 400, 400 100, 550 250 S 700 350, 850 300";
+    const pathD = "M -50 250 C 250 450, 400 50, 650 250 S 800 150, 950 300";
+
 
     return (
         <div className={cn(
@@ -33,6 +34,7 @@ export function OpeningAnimation({ onAnimationEnd }: { onAnimationEnd: () => voi
                     height="100%" 
                     viewBox="0 0 800 600" 
                     preserveAspectRatio="xMidYMid meet"
+                    className="overflow-visible"
                     style={{ transform: 'rotateX(50deg) scale(0.9)', transformStyle: 'preserve-3d' }}
                 >
                     <path
@@ -78,3 +80,4 @@ export function OpeningAnimation({ onAnimationEnd }: { onAnimationEnd: () => voi
         </div>
     );
 }
+
