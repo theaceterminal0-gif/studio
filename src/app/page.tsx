@@ -45,8 +45,8 @@ export default async function Home({ searchParams }: HomeProps) {
       <div className="bg-primary">
         <div className="container mx-auto px-4 pt-4 pb-8">
           <MainHeader />
-          <h1 className="text-2xl font-bold text-primary-foreground mt-4">
-            Search Bus
+          <h1 className="text-2xl md:text-3xl font-bold text-primary-foreground mt-4">
+            Namaste! Where to today?
           </h1>
           <SearchForm routes={allRoutes} />
         </div>
@@ -85,14 +85,14 @@ export default async function Home({ searchParams }: HomeProps) {
               </Card>
               <div className="relative h-48 w-full rounded-lg overflow-hidden">
                 <Image
-                  src="https://picsum.photos/600/300"
-                  alt="Advertisement"
+                  src="https://picsum.photos/800/400"
+                  alt="Scenic bus journey in Nepal"
                   fill
                   style={{ objectFit: 'cover' }}
-                  data-ai-hint="bus travel"
+                  data-ai-hint="himalayas nepal"
                 />
                  <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                    <h3 className="text-white text-2xl font-bold">Travel with Comfort & Style</h3>
+                    <h3 className="text-white text-2xl font-bold text-center p-4">Your Adventure in Nepal Awaits</h3>
                 </div>
               </div>
             </div>

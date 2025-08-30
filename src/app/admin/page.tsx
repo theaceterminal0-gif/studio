@@ -55,7 +55,7 @@ export default function AdminDashboardPage() {
                         <DollarSign className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">₹{totalRevenue.toLocaleString()}</div>
+                        <div className="text-2xl font-bold">Rs. {totalRevenue.toLocaleString()}</div>
                         <p className="text-xs text-muted-foreground">+20.1% from last month</p>
                     </CardContent>
                 </Card>
@@ -100,8 +100,8 @@ export default function AdminDashboardPage() {
                     <ResponsiveContainer width="100%" height={350}>
                         <BarChartComponent data={salesData}>
                             <XAxis dataKey="month" stroke="#888888" fontSize={12} tickLine={false} axisLine={false}/>
-                            <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `₹${value}`}/>
-                            <Tooltip formatter={(value: any) => [`₹${value.toLocaleString()}`, "Revenue"]}/>
+                            <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `Rs. ${value}`}/>
+                            <Tooltip formatter={(value: any) => [`Rs. ${value.toLocaleString()}`, "Revenue"]}/>
                             <Legend/>
                             <Bar dataKey="revenue" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]}/>
                         </BarChartComponent>

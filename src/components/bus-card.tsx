@@ -49,7 +49,7 @@ export function BusCard({ schedule }: BusCardProps) {
             <div className="flex gap-2">
             {schedule.amenities.includes("AC") && <Badge variant="outline">AC</Badge>}
             <span className="text-xl font-bold text-primary">
-              ₹ {schedule.price.toLocaleString()}
+              Rs. {schedule.price.toLocaleString()}
             </span>
             </div>
             <Button asChild size="sm">

@@ -152,11 +152,11 @@ export function SeatMap({ schedule }: { schedule: Schedule }) {
         <div className="space-y-2 text-sm">
             <div className="flex justify-between">
                 <span className="text-muted-foreground">Ticket Price</span>
-                <span className="font-semibold">₹ {schedule.price.toLocaleString()}</span>
+                <span className="font-semibold">Rs. {schedule.price.toLocaleString()}</span>
             </div>
             <div className="flex justify-between">
                 <span className="text-muted-foreground">Total Price</span>
-                <span className="font-semibold">₹ {totalCost.toLocaleString()}</span>
+                <span className="font-semibold">Rs. {totalCost.toLocaleString()}</span>
             </div>
              <div className="flex justify-between">
                 <span className="text-muted-foreground">Selected Seat</span>

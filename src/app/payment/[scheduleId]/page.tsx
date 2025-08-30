@@ -157,14 +157,14 @@ export default function PaymentPage() {
               className={cn(
                 "relative w-full rounded-xl p-4 flex items-center gap-4 cursor-pointer border-2 transition-all",
                 selectedPayment === "mobile_banking"
-                  ? "border-red-500 bg-red-500/10"
+                  ? "border-primary bg-primary/10"
                   : "border-border bg-card"
               )}
             >
               {selectedPayment === "mobile_banking" && (
-                <CheckCircle2 className="h-5 w-5 text-red-500 absolute top-3 right-3" />
+                <CheckCircle2 className="h-5 w-5 text-primary absolute top-3 right-3" />
               )}
-              <div className="flex-shrink-0 text-red-500">
+              <div className="flex-shrink-0 text-primary">
                 <MobileBankingIcon />
               </div>
               <div className="flex-1">
@@ -191,13 +191,13 @@ export default function PaymentPage() {
                 <div>
                   <p className="text-muted-foreground">Ticket Price</p>
                   <p className="font-semibold">
-                    ₹ {schedule.price.toLocaleString()}
+                    Rs. {schedule.price.toLocaleString()}
                   </p>
                 </div>
                 <div>
                   <p className="text-muted-foreground">Total Price</p>
                   <p className="font-semibold">
-                    ₹ {totalCost.toLocaleString()}
+                    Rs. {totalCost.toLocaleString()}
                   </p>
                 </div>
               </div>
