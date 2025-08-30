@@ -2,7 +2,7 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { format } from "date-fns";
 import { Calendar as CalendarIcon, ArrowRightLeft } from "lucide-react";
 
@@ -26,9 +26,11 @@ import type { Route } from "@/lib/types";
 
 export function SearchForm({ routes }: { routes: Route[]}) {
   const router = useRouter();
-  const [from, setFrom] = React.useState<string | undefined>("Nepalgunj");
-  const [to, setTo] = React.useState<string | undefined>("Kathmandu");
-  const [date, setDate] = React.useState<Date | undefined>(new Date("2019-04-21"));
+  const searchParams = useSearchParams();
+
+  const [from, setFrom] = React.useState<string | undefined>(searchParams.get('from') || routes[0]?.from);
+  const [to, setTo] = React.useState<string | undefined>(searchParams.get('to') || routes[0]?.to);
+  const [date, setDate] = React.useState<Date | undefined>(searchParams.get('date') ? new Date(searchParams.get('date')!) : new Date());
 
   const uniqueLocations = Array.from(
     new Set(routes.flatMap((r) => [r.from, r.to]))
@@ -124,8 +126,8 @@ export function SearchForm({ routes }: { routes: Route[]}) {
               </PopoverContent>
             </Popover>
              <div className="flex gap-1">
-                <Button variant="outline" className="flex-1 bg-card border-0 text-muted-foreground">Today</Button>
-                <Button variant="outline" className="flex-1 bg-card border-0 text-muted-foreground">Tomorrow</Button>
+                <Button variant="outline" className="flex-1 bg-card border-0 text-muted-foreground" onClick={() => setDate(new Date())}>Today</Button>
+                <Button variant="outline" className="flex-1 bg-card border-0 text-muted-foreground" onClick={() => setDate(new Date(new Date().setDate(new Date().getDate() + 1)))}>Tomorrow</Button>
             </div>
           </div>
           
@@ -137,3 +139,4 @@ export function SearchForm({ routes }: { routes: Route[]}) {
     </Card>
   );
 }
+

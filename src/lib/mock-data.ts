@@ -1,46 +1,40 @@
 
-import type { Route, Schedule, SeatLayout, Operator, Amenity } from "@/lib/types";
+import type { Route, SeatLayout, Operator, Amenity } from "@/lib/types";
 
-// NOTE: This data is now used to seed the Firestore database.
+// NOTE: This data is used to seed the Firestore database.
 // After the first load of each respective admin page (routes, agencies, etc.),
 // the data will be managed in Firestore.
 
 export const allRoutes: Omit<Route, 'id'>[] = [
-  // Golden Triangle & Tourist Routes
-  { from: "Kathmandu", to: "Pokhara" },
-  { from: "Pokhara", to: "Kathmandu" },
-  { from: "Kathmandu", to: "Chitwan" },
-  { from: "Chitwan", to: "Kathmandu" },
-  { from: "Pokhara", to: "Chitwan" },
-  { from: "Chitwan", to: "Pokhara" },
-  { from: "Kathmandu", to: "Lumbini" },
-  { from: "Lumbini", to: "Kathmandu" },
-  { from: "Kathmandu", to: "Jomsom" },
-  { from: "Kathmandu", to: "Syabrubesi" },
-  
-  // High Demand Inter-District
-  { from: "Kathmandu", to: "Biratnagar" },
-  { from: "Biratnagar", to: "Kathmandu" },
-  { from: "Kathmandu", to: "Janakpur" },
-  { from: "Janakpur", to: "Kathmandu" },
-  { from: "Kathmandu", to: "Butwal" },
-  { from: "Butwal", to: "Kathmandu" },
-  { from: "Kathmandu", to: "Nepalgunj" },
-  { from: "Nepalgunj", to: "Kathmandu" },
-  { from: "Kathmandu", to: "Dhangadhi" },
-  { from: "Dhangadhi", to: "Kathmandu" },
-  { from: "Kathmandu", to: "Mahendranagar" },
-  { from: "Mahendranagar", to: "Kathmandu" },
+    // Golden Triangle & Main Tourist Routes
+    { from: "Kathmandu", to: "Pokhara" },
+    { from: "Kathmandu", to: "Chitwan" },
+    { from: "Pokhara", to: "Chitwan" },
+    { from: "Kathmandu", to: "Lumbini" },
+    { from: "Pokhara", to: "Kathmandu" },
+    { from: "Chitwan", to: "Kathmandu" },
 
-  // Regional Hubs
-  { from: "Pokhara", to: "Butwal" },
-  { from: "Butwal", to: "Pokhara" },
-  { from: "Pokhara", to: "Baglung" },
-  { from: "Baglung", to: "Pokhara" },
-  { from: "Biratnagar", to: "Dharan" },
-  { from: "Dharan", to: "Biratnagar" },
-  { from: "Birgunj", to: "Hetauda" },
-  { from: "Hetauda", to: "Birgunj" },
+    // Mountain & Trekking Routes
+    { from: "Kathmandu", to: "Jomsom" },
+    { from: "Kathmandu", to: "Jiri" },
+    { from: "Kathmandu", to: "Dhunche" },
+    { from: "Kathmandu", to: "Syabrubesi" },
+
+    // High Demand Inter-District from Kathmandu
+    { from: "Kathmandu", to: "Biratnagar" },
+    { from: "Kathmandu", to: "Janakpur" },
+    { from: "Kathmandu", to: "Butwal" },
+    { from: "Kathmandu", to: "Nepalgunj" },
+    { from: "Kathmandu", to: "Dhangadhi" },
+    { from: "Kathmandu", to: "Mahendranagar" },
+    { from: "Kathmandu", to: "Birgunj" },
+
+
+    // Regional Hub Connections
+    { from: "Pokhara", to: "Butwal" },
+    { from: "Pokhara", to: "Baglung" },
+    { from: "Biratnagar", to: "Dharan" },
+    { from: "Birgunj", to: "Hetauda" },
 ];
 
 export const allOperators: Omit<Operator, 'id'>[] = [
@@ -54,6 +48,8 @@ export const allOperators: Omit<Operator, 'id'>[] = [
   { name: "Rara Deluxe Express", phone: "9848000008", email: "raradeluxe@mail.com" },
   { name: "Mechi-Mahakali Express", phone: "9849000009", email: "mm@express.com"},
   { name: "Himalayan Drifters", phone: "9851000010", email: "himalayan@drifters.com"},
+  { name: "Trishuli Sewa", phone: "9851000011", email: "info@trishuli.com" },
+  { name: "Narayani Yatayat", phone: "9851000012", email: "contact@narayani.com" }
 ];
 
 export const defaultSeatLayout: SeatLayout = {
