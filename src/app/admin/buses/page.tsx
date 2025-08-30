@@ -371,7 +371,7 @@ export default function BusesPage() {
                     </div>
                 </div>
                  <div>
-                    <Label htmlFor="price">Price (₹)</Label>
+                    <Label htmlFor="price">Price (Rs.)</Label>
                     <Input id="price" name="price" type="number" defaultValue={currentSchedule?.price || ''} required />
                 </div>
                 <Separator/>
