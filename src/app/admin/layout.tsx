@@ -55,7 +55,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
                     </Avatar>
                     <div className="flex flex-col">
                         <span className="text-sm font-semibold text-sidebar-foreground">Admin Panel</span>
-                        <span className="text-xs text-sidebar-foreground/80">Yatra Suraksha</span>
+                        <span className="text-xs text-sidebar-foreground/80">YATRI-G</span>
                     </div>
                 </div>
             </SidebarHeader>

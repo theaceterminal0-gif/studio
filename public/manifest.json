@@ -1,6 +1,6 @@
 {
-  "name": "Yatra Suraksha",
-  "short_name": "Yatra",
+  "name": "YATRI-G",
+  "short_name": "YATRI-G",
   "description": "Request and book bus tickets in Nepal with a unique seat request system.",
   "start_url": "/",
   "display": "standalone",

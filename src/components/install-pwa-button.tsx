@@ -37,7 +37,7 @@ export function InstallPwaButton() {
       // Use a timeout to ensure the toast appears after the initial page load animation (if any)
       const timer = setTimeout(() => {
         toast({
-          title: "Install Yatra Suraksha App",
+          title: "Install YATRI-G App",
           description: "Get a faster, app-like experience on your device.",
           duration: 10000, // Show for 10 seconds
           action: (

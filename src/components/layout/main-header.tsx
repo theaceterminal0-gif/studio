@@ -44,8 +44,8 @@ export function MainHeader() {
   return (
     <header className="flex justify-between items-center">
         <Link href="/" className="flex items-center gap-2">
-            <Image src="https://i.ibb.co/1KMF1Bv/image.png" alt="Yatra Suraksha Logo" width={40} height={40} className="rounded-full" />
-            <span className="font-bold text-lg text-primary-foreground">Yatra Suraksha</span>
+            <Image src="https://i.ibb.co/1KMF1Bv/image.png" alt="YATRI-G Logo" width={40} height={40} className="rounded-full" />
+            <span className="font-bold text-lg text-primary-foreground">YATRI-G</span>
         </Link>
 
         <div className="flex items-center gap-2">

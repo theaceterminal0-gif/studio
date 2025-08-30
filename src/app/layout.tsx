@@ -11,9 +11,9 @@ const ptSans = PT_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Yatra Suraksha - Bus Booking Request System",
+  title: "YATRI-G - Bus Booking Request System",
   description:
-    "Request and book bus tickets in Nepal with a unique seat request system. Yatra Suraksha ensures a smooth journey.",
+    "Request and book bus tickets in Nepal with a unique seat request system. YATRI-G ensures a smooth journey.",
   manifest: "/manifest.json",
 };
 
@@ -28,6 +28,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <link rel="manifest" href="/manifest.json" />
+      </head>
       <body className={`${ptSans.variable} font-body antialiased`}>
         <AppBody>{children}</AppBody>
       </body>
