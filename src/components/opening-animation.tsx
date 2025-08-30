@@ -20,6 +20,8 @@ export function OpeningAnimation({ onAnimationEnd }: { onAnimationEnd: () => voi
         return () => timers.forEach(clearTimeout);
     }, [onAnimationEnd]);
 
+    const pathD = "M -100 300 Q 200 50 400 300 T 1000 300";
+
     return (
         <div className={cn(
             "fixed inset-0 bg-background z-50 flex items-center justify-center overflow-hidden transition-opacity duration-1000",
@@ -29,7 +31,7 @@ export function OpeningAnimation({ onAnimationEnd }: { onAnimationEnd: () => voi
                 {/* S-Curve Path */}
                 <path
                     id="animation-path"
-                    d="M -100 300 Q 200 50 400 300 T 1000 300"
+                    d={pathD}
                     stroke="hsl(var(--muted-foreground))"
                     strokeWidth="4"
                     strokeDasharray="2000"
@@ -39,7 +41,24 @@ export function OpeningAnimation({ onAnimationEnd }: { onAnimationEnd: () => voi
                 />
                 
                 {/* Bus */}
-                <g className={cn(step >= 3 && 'animate-move-bus')}>
+                <g>
+                    {/* This animateMotion element is what moves the group along the path */}
+                    <animateMotion
+                        begin={step === 3 ? '0s' : 'indefinite'}
+                        dur="4s"
+                        fill="freeze"
+                        path={pathD}
+                    />
+                     <animateTransform 
+                        attributeName="transform"
+                        type="scale"
+                        begin={step === 3 ? '0s' : 'indefinite'}
+                        values="1; 1; 0.1"
+                        keyTimes="0; 0.5; 1"
+                        dur="4s"
+                        fill="freeze"
+                    />
+
                     <foreignObject x="-25" y="-25" width="50" height="50">
                         <div className="w-full h-full flex items-center justify-center">
                             <Bus className={cn(

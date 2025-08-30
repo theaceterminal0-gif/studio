@@ -95,18 +95,6 @@
 }
 
 @layer utilities {
-    @keyframes move-bus {
-        to {
-            motion-offset: 100%;
-            transform: scale(0.1);
-        }
-    }
-    .animate-move-bus {
-        motion-path: path("M -100 300 Q 200 50 400 300 T 1000 300");
-        animation: move-bus 4s ease-in-out forwards;
-        animation-delay: 0.5s;
-    }
-
     @keyframes draw-path {
         to {
             stroke-dashoffset: 0;
@@ -125,3 +113,4 @@
         animation: fade-in 0.3s ease-out forwards;
     }
 }
+
