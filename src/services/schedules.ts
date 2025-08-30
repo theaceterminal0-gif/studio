@@ -139,26 +139,23 @@ export async function getSchedules(): Promise<Schedule[]> {
 export async function getSchedulesWithDetails(): Promise<ScheduleWithDetails[]> {
     const schedules = await getSchedules();
 
-    // 1. Fetch all routes and operators once
     const routesSnapshot = await getDocs(collection(db, "routes"));
     const routesMap = new Map(routesSnapshot.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() } as Route]));
 
     const operatorsSnapshot = await getDocs(collection(db, "agencies"));
     const operatorsMap = new Map(operatorsSnapshot.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() } as Operator]));
 
-    // 2. Map details in memory
     const schedulesWithDetails = schedules.map(schedule => {
         const route = routesMap.get(schedule.routeId);
         const operator = operatorsMap.get(schedule.operatorId);
 
-        // Fallback for safety, though data should be consistent
         if (!route || !operator) {
             console.warn(`Missing route or operator for schedule ${schedule.id}`);
             return null; 
         }
 
         return { ...schedule, route, operator };
-    }).filter((s): s is ScheduleWithDetails => s !== null); // Filter out any nulls
+    }).filter((s): s is ScheduleWithDetails => s !== null);
 
     return schedulesWithDetails;
 }
@@ -179,3 +176,5 @@ export async function deleteSchedule(id: string): Promise<void> {
     const scheduleDoc = doc(db, "schedules", id);
     await deleteDoc(scheduleDoc);
 }
+
+    

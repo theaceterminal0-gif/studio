@@ -42,18 +42,20 @@ export async function getBookingsWithDetails(): Promise<BookingWithDetails[]> {
 
     const bookingsWithDetails = bookings.map(booking => {
         const scheduleData = schedulesMap.get(booking.scheduleId);
-        const route = routesMap.get(booking.routeId);
+        const routeData = routesMap.get(booking.routeId);
 
-        let schedule: ScheduleWithDetails | undefined;
-        if (scheduleData && route) {
+        let scheduleWithDetails: ScheduleWithDetails | undefined;
+        if (scheduleData && routeData) {
             const operator = agenciesMap.get(scheduleData.operatorId);
             if (operator) {
-                 schedule = { ...scheduleData, route, operator };
+                 scheduleWithDetails = { ...scheduleData, route: routeData, operator };
             }
         }
         
-        return { ...booking, route, schedule };
+        return { ...booking, route: routeData, schedule: scheduleWithDetails };
     });
 
     return bookingsWithDetails;
 }
+
+    
