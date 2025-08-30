@@ -24,7 +24,7 @@ export type Bus = {
 };
 
 export type Schedule = {
-  id: string;
+  id:string;
   routeId: string;
   operatorId: string;
   bus: Bus;
@@ -47,6 +47,7 @@ export type Route = {
   id: string;
   from: string;
   to: string;
+  distance: number;
 };
 
 export type BookingDetails = {

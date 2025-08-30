@@ -17,14 +17,41 @@ import {
 import type { Schedule, ScheduleWithDetails, Route, Operator, Amenity } from "@/lib/types";
 import { defaultSeatLayout, premiumSeatLayout } from "@/lib/mock-data";
 
-// Seeding schedules is more complex because it depends on routes and agencies already being seeded.
+// --- Pricing Logic ---
+
+// Returns a multiplier based on the current season
+function getSeasonalPricingFactor(): number {
+    const month = new Date().getMonth(); // 0 (Jan) to 11 (Dec)
+    // Peak Season: Oct-Dec (9, 10, 11), Mar-May (2, 3, 4) -> 25% markup
+    if ((month >= 9 && month <= 11) || (month >= 2 && month <= 4)) {
+        return 1.25;
+    }
+    // Monsoon Season: Jun-Sep (5, 6, 7, 8) -> 15% discount
+    if (month >= 5 && month <= 8) {
+        return 0.85;
+    }
+    // Winter/Off-peak: Jan (0), Feb (1) -> Standard price
+    return 1.0;
+}
+
+// Calculates base price from distance
+function getPriceFromDistance(distance: number): number {
+    if (distance <= 50) return 200;
+    if (distance <= 100) return 350;
+    if (distance <= 200) return 600;
+    if (distance <= 400) return 1000;
+    return 1500;
+}
+
+
+// --- Seeding Logic ---
+
 async function seedSchedules() {
     const schedulesCol = collection(db, "schedules");
     const snapshot = await getDocs(schedulesCol);
     if (snapshot.empty) {
         console.log("No schedules found, seeding database...");
         
-        // Get existing routes and agencies from Firestore
         const routesSnapshot = await getDocs(collection(db, "routes"));
         const routes: Route[] = routesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Route));
 
@@ -37,70 +64,64 @@ async function seedSchedules() {
         }
 
         const batch = writeBatch(db);
+        const seasonalFactor = getSeasonalPricingFactor();
         
         routes.forEach((route, index) => {
-            // Let's create a couple of schedules for each route
-            for (let i = 0; i < 2; i++) {
+            // Create 2-3 schedules for each route
+            for (let i = 0; i < (route.distance > 200 ? 3 : 2) ; i++) {
                 const operator = agencies[(index + i) % agencies.length];
                 const isTouristBus = operator.name.toLowerCase().includes("tourist");
+                const isDeluxeBus = operator.name.toLowerCase().includes("deluxe");
+
+                const basePrice = getPriceFromDistance(route.distance);
                 
-                // Morning schedule
-                const morningDepartureHour = 7 + i;
-                const morningDeparture = `${morningDepartureHour.toString().padStart(2, '0')}:30`;
-                const durationHours = 6 + (index % 6);
-                const morningArrival = `${(morningDepartureHour + durationHours) % 24}:30`;
-                const morningPrice = (isTouristBus ? 800 : 500) + Math.floor(durationHours * 50);
-                const morningAmenities: Amenity[] = isTouristBus ? ["AC", "WiFi", "Water Bottle"] : ["Charging Port", "Fan"];
+                // Adjust price based on bus type
+                let busTypeFactor = 1.0;
+                if (isTouristBus) busTypeFactor = 1.5;
+                else if (isDeluxeBus) busTypeFactor = 1.2;
+
+                const finalPrice = Math.round((basePrice * busTypeFactor * seasonalFactor) / 50) * 50; // Round to nearest 50
+
+                const amenities: Amenity[] = isTouristBus 
+                    ? ["AC", "WiFi", "Water Bottle", "Blankets"] 
+                    : isDeluxeBus
+                    ? ["AC", "Charging Port", "Water Bottle"]
+                    : ["Fan", "Charging Port"];
+
+                // Vary departure times
+                const departureHour = (i % 2 === 0) ? (6 + i) : (18 + i); // Morning and Evening/Night slots
+                const departure = `${departureHour.toString().padStart(2, '0')}:${(i*15) % 60 === 0 ? '00' : (i*15)%60}`;
                 
-                const morningSchedule: Omit<Schedule, 'id'> = {
+                // Simple duration calculation
+                const durationHours = Math.round(route.distance / 40);
+                const arrival = `${(departureHour + durationHours) % 24}:${(i*15) % 60 === 0 ? '00' : (i*15)%60}`;
+
+                const schedule: Omit<Schedule, 'id'> = {
                     routeId: route.id,
                     operatorId: operator.id,
-                    departure: morningDeparture,
-                    arrival: morningArrival,
-                    price: morningPrice,
+                    departure: departure,
+                    arrival: arrival,
+                    price: finalPrice,
                     duration: `${durationHours} hours`,
-                    amenities: morningAmenities,
+                    amenities: amenities,
                     seatLayout: isTouristBus ? premiumSeatLayout : defaultSeatLayout,
                     bus: {
                         numberPlate: `NA ${3 + (i%4)} PA ${2000 + index * 10 + i}`,
-                        driverName: `Driver ${index}${i} Morning`,
-                        photoUrl: `https://picsum.photos/seed/${route.id}${i}M/600/400`,
+                        driverName: `Driver ${index}${i}`,
+                        photoUrl: `https://picsum.photos/seed/${route.id}${i}/600/400`,
                     }
                 };
-                batch.set(doc(collection(db, "schedules")), morningSchedule);
-                
-                // Evening/Night schedule for longer routes
-                if (durationHours > 7) {
-                    const eveningDepartureHour = 18 + i;
-                    const eveningDeparture = `${eveningDepartureHour.toString().padStart(2, '0')}:00`;
-                    const eveningArrival = `${(eveningDepartureHour + durationHours) % 24}:00`;
-                    const eveningPrice = (isTouristBus ? 1000 : 700) + Math.floor(durationHours * 60);
-                    const eveningAmenities: Amenity[] = isTouristBus ? ["AC", "WiFi", "Blankets"] : ["AC", "Charging Port"];
-
-                    const eveningSchedule: Omit<Schedule, 'id'> = {
-                         routeId: route.id,
-                        operatorId: operator.id,
-                        departure: eveningDeparture,
-                        arrival: eveningArrival,
-                        price: eveningPrice,
-                        duration: `${durationHours} hours`,
-                        amenities: eveningAmenities,
-                        seatLayout: defaultSeatLayout,
-                        bus: {
-                            numberPlate: `NA ${5 + (i%4)} PA ${8000 + index * 10 + i}`,
-                            driverName: `Driver ${index}${i} Evening`,
-                            photoUrl: `https://picsum.photos/seed/${route.id}${i}E/600/400`,
-                        }
-                    };
-                    batch.set(doc(collection(db, "schedules")), eveningSchedule);
-                }
+                batch.set(doc(collection(db, "schedules")), schedule);
             }
         });
 
         await batch.commit();
-        console.log("Schedules seeding complete.");
+        console.log("Schedules seeding complete with dynamic pricing.");
     }
 }
+
+
+// --- Firestore Service Functions ---
 
 export async function getSchedules(): Promise<Schedule[]> {
   await seedSchedules();
@@ -118,8 +139,6 @@ export async function getSchedules(): Promise<Schedule[]> {
 export async function getSchedulesWithDetails(): Promise<ScheduleWithDetails[]> {
     const schedules = await getSchedules();
 
-    // This is not performant for large datasets, but fine for this demo.
-    // In a real app, you would denormalize this data.
     const schedulesWithDetails = await Promise.all(
         schedules.map(async (schedule) => {
             const routeDoc = await getDoc(doc(db, "routes", schedule.routeId));

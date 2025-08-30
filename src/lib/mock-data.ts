@@ -6,50 +6,45 @@ import type { Route, SeatLayout, Operator, Amenity } from "@/lib/types";
 // the data will be managed in Firestore.
 
 export const allRoutes: Omit<Route, 'id'>[] = [
-    // Golden Triangle & Main Tourist Routes
-    { from: "Kathmandu", to: "Pokhara" },
-    { from: "Kathmandu", to: "Chitwan" },
-    { from: "Pokhara", to: "Chitwan" },
-    { from: "Kathmandu", to: "Lumbini" },
-    { from: "Pokhara", to: "Kathmandu" },
-    { from: "Chitwan", to: "Kathmandu" },
-
-    // Mountain & Trekking Routes
-    { from: "Kathmandu", to: "Jomsom" },
-    { from: "Kathmandu", to: "Jiri" },
-    { from: "Kathmandu", to: "Dhunche" },
-    { from: "Kathmandu", to: "Syabrubesi" },
+    // Popular Tourist Routes
+    { from: "Kathmandu", to: "Pokhara", distance: 200 },
+    { from: "Kathmandu", to: "Chitwan", distance: 165 },
+    { from: "Pokhara", to: "Chitwan", distance: 150 },
+    { from: "Kathmandu", to: "Lumbini", distance: 280 },
+    { from: "Kathmandu", to: "Jomsom", distance: 360 }, // Via Pokhara
+    { from: "Kathmandu", to: "Jiri", distance: 190 },
+    { from: "Kathmandu", to: "Syabrubesi", distance: 122 },
 
     // High Demand Inter-District from Kathmandu
-    { from: "Kathmandu", to: "Biratnagar" },
-    { from: "Kathmandu", to: "Janakpur" },
-    { from: "Kathmandu", to: "Butwal" },
-    { from: "Kathmandu", to: "Nepalgunj" },
-    { from: "Kathmandu", to: "Dhangadhi" },
-    { from: "Kathmandu", to: "Mahendranagar" },
-    { from: "Kathmandu", to: "Birgunj" },
+    { from: "Kathmandu", to: "Biratnagar", distance: 540 },
+    { from: "Kathmandu", to: "Janakpur", distance: 385 },
+    { from: "Kathmandu", to: "Butwal", distance: 275 },
+    { from: "Kathmandu", to: "Nepalgunj", distance: 518 },
+    { from: "Kathmandu", to: "Dhangadhi", distance: 678 },
+    { from: "Kathmandu", to: "Mahendranagar", distance: 735 },
+    { from: "Kathmandu", to: "Birgunj", distance: 135 },
 
-
-    // Regional Hub Connections
-    { from: "Pokhara", to: "Butwal" },
-    { from: "Pokhara", to: "Baglung" },
-    { from: "Biratnagar", to: "Dharan" },
-    { from: "Birgunj", to: "Hetauda" },
+    // From Other Hubs (and reverse routes)
+    { from: "Pokhara", to: "Kathmandu", distance: 200 },
+    { from: "Chitwan", to: "Kathmandu", distance: 165 },
+    { from: "Lumbini", to: "Kathmandu", distance: 280 },
+    { from: "Pokhara", to: "Butwal", distance: 105 },
+    { from: "Biratnagar", to: "Dharan", distance: 42 },
+    { from: "Birgunj", to: "Hetauda", distance: 39 },
 ];
+
 
 export const allOperators: Omit<Operator, 'id'>[] = [
   { name: "Sagarmatha Yatayat", phone: "9841000001", email: "info@sagarmatha.com" },
   { name: "Pokhara Express", phone: "9842000002", email: "contact@pokharaexp.com" },
-  { name: "Annapurna Travels (Tourist)", phone: "9843000003", email: "annapurna@travels.com" },
+  { name: "Annapurna Tourist", phone: "9843000003", email: "annapurna@travels.com" },
   { name: "Jungle Safari Express", phone: "9844000004", email: "safari@jungle.com" },
-  { name: "Buddha Darshan (Deluxe)", phone: "9845000005", email: "buddha.darshan@bus.com" },
+  { name: "Buddha Darshan Deluxe", phone: "9845000005", email: "buddha.darshan@bus.com" },
   { name: "Lumbini Metro", phone: "9846000006", email: "metro.lumbini@service.com" },
-  { name: "Nepalgunj Super Deluxe", phone: "9847000007", email: "support@nepalgunjsuper.com" },
-  { name: "Rara Deluxe Express", phone: "9848000008", email: "raradeluxe@mail.com" },
+  { name: "Nepalgunj Super", phone: "9847000007", email: "support@nepalgunjsuper.com" },
   { name: "Mechi-Mahakali Express", phone: "9849000009", email: "mm@express.com"},
   { name: "Himalayan Drifters", phone: "9851000010", email: "himalayan@drifters.com"},
   { name: "Trishuli Sewa", phone: "9851000011", email: "info@trishuli.com" },
-  { name: "Narayani Yatayat", phone: "9851000012", email: "contact@narayani.com" }
 ];
 
 export const defaultSeatLayout: SeatLayout = {
