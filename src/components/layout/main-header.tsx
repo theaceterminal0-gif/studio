@@ -2,8 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
-import { Ticket, LogOut, User } from "lucide-react";
+import { Ticket, LogOut, User, Bus } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { Button } from "@/components/ui/button";
 import { auth } from "@/lib/firebase";
@@ -44,7 +43,9 @@ export function MainHeader() {
   return (
     <header className="flex justify-between items-center">
         <Link href="/" className="flex items-center gap-2">
-            <Image src="https://i.ibb.co/1KMF1Bv/image.png" alt="YATRI-G Logo" width={40} height={40} className="rounded-full" />
+            <div className="h-10 w-10 bg-primary-foreground text-primary rounded-full flex items-center justify-center">
+                <Bus className="h-6 w-6" />
+            </div>
             <span className="font-bold text-lg text-primary-foreground">YATRI-G</span>
         </Link>
 
