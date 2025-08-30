@@ -85,14 +85,12 @@ export function MainHeader() {
                 </DropdownMenuContent>
             </DropdownMenu>
             ) : (
-            <div className="flex items-center gap-2">
-                <Button variant="outline" className="border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary" asChild>
-                <Link href="/login">Login</Link>
+                <Button variant="outline" size="icon" className="border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary rounded-full" asChild>
+                    <Link href="/login">
+                        <User className="h-5 w-5" />
+                        <span className="sr-only">Login</span>
+                    </Link>
                 </Button>
-                <Button variant="secondary" asChild>
-                <Link href="/signup">Sign Up</Link>
-                </Button>
-            </div>
             )}
         </div>
     </header>
