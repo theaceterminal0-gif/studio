@@ -23,15 +23,11 @@ async function seedRoutes() {
         console.log("No routes found, seeding database...");
         const batch = writeBatch(db);
         mockRoutes.forEach(route => {
-            // we remove the ID because firestore will generate one.
-            const { id, ...data } = route; 
             const docRef = doc(routesCol);
-            batch.set(docRef, data);
+            batch.set(docRef, route);
         });
         await batch.commit();
-        console.log("Seeding complete.");
-    } else {
-        console.log("Routes collection already has data.");
+        console.log("Route seeding complete.");
     }
 }
 

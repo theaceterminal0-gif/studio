@@ -1,4 +1,5 @@
-export type Amenity = "AC" | "WiFi" | "Water Bottle" | "Charging Port" | "Luggage";
+
+export type Amenity = "AC" | "WiFi" | "Water Bottle" | "Charging Port" | "Luggage" | "Fan" | "Blankets";
 
 export type SeatLayout = {
   rows: number;

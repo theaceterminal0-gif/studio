@@ -14,8 +14,8 @@ import {
   writeBatch,
   getDoc,
 } from "firebase/firestore";
-import type { Schedule, ScheduleWithDetails, Route, Operator } from "@/lib/types";
-import { allSchedules as mockSchedules, defaultSeatLayout } from "@/lib/mock-data";
+import type { Schedule, ScheduleWithDetails, Route, Operator, Amenity } from "@/lib/types";
+import { defaultSeatLayout, premiumSeatLayout } from "@/lib/mock-data";
 
 // Seeding schedules is more complex because it depends on routes and agencies already being seeded.
 async function seedSchedules() {
@@ -39,32 +39,62 @@ async function seedSchedules() {
         const batch = writeBatch(db);
         
         routes.forEach((route, index) => {
-            const operator = agencies[index % agencies.length];
-            const departureHour = 7 + (index % 10);
-            const departureTime = `${departureHour.toString().padStart(2, '0')}:30`;
-            const durationHours = 5 + (index % 5);
-            const arrivalHour = (departureHour + durationHours) % 24;
-            const arrivalTime = `${arrivalHour.toString().padStart(2, '0')}:30`;
-            const price = 600 + (index * 15);
+            // Let's create a couple of schedules for each route
+            for (let i = 0; i < 2; i++) {
+                const operator = agencies[(index + i) % agencies.length];
+                const isTouristBus = operator.name.toLowerCase().includes("tourist");
+                
+                // Morning schedule
+                const morningDepartureHour = 7 + i;
+                const morningDeparture = `${morningDepartureHour.toString().padStart(2, '0')}:30`;
+                const durationHours = 6 + (index % 6);
+                const morningArrival = `${(morningDepartureHour + durationHours) % 24}:30`;
+                const morningPrice = (isTouristBus ? 800 : 500) + Math.floor(durationHours * 50);
+                const morningAmenities: Amenity[] = isTouristBus ? ["AC", "WiFi", "Water Bottle"] : ["Charging Port", "Fan"];
+                
+                const morningSchedule: Omit<Schedule, 'id'> = {
+                    routeId: route.id,
+                    operatorId: operator.id,
+                    departure: morningDeparture,
+                    arrival: morningArrival,
+                    price: morningPrice,
+                    duration: `${durationHours} hours`,
+                    amenities: morningAmenities,
+                    seatLayout: isTouristBus ? premiumSeatLayout : defaultSeatLayout,
+                    bus: {
+                        numberPlate: `NA ${3 + (i%4)} PA ${2000 + index * 10 + i}`,
+                        driverName: `Driver ${index}${i} Morning`,
+                        photoUrl: `https://picsum.photos/seed/${route.id}${i}M/600/400`,
+                    }
+                };
+                batch.set(doc(collection(db, "schedules")), morningSchedule);
+                
+                // Evening/Night schedule for longer routes
+                if (durationHours > 7) {
+                    const eveningDepartureHour = 18 + i;
+                    const eveningDeparture = `${eveningDepartureHour.toString().padStart(2, '0')}:00`;
+                    const eveningArrival = `${(eveningDepartureHour + durationHours) % 24}:00`;
+                    const eveningPrice = (isTouristBus ? 1000 : 700) + Math.floor(durationHours * 60);
+                    const eveningAmenities: Amenity[] = isTouristBus ? ["AC", "WiFi", "Blankets"] : ["AC", "Charging Port"];
 
-            const newSchedule: Omit<Schedule, 'id'> = {
-                routeId: route.id,
-                operatorId: operator.id,
-                departure: departureTime,
-                arrival: arrivalTime,
-                price: price,
-                duration: `${durationHours} hours`,
-                amenities: ['AC', 'WiFi'],
-                seatLayout: defaultSeatLayout,
-                bus: {
-                    numberPlate: `NA ${3 + (index%4)} PA ${2000 + index * 15}`,
-                    driverName: `Driver ${index}`,
-                    photoUrl: `https://picsum.photos/seed/${route.id}/600/400`,
+                    const eveningSchedule: Omit<Schedule, 'id'> = {
+                         routeId: route.id,
+                        operatorId: operator.id,
+                        departure: eveningDeparture,
+                        arrival: eveningArrival,
+                        price: eveningPrice,
+                        duration: `${durationHours} hours`,
+                        amenities: eveningAmenities,
+                        seatLayout: defaultSeatLayout,
+                        bus: {
+                            numberPlate: `NA ${5 + (i%4)} PA ${8000 + index * 10 + i}`,
+                            driverName: `Driver ${index}${i} Evening`,
+                            photoUrl: `https://picsum.photos/seed/${route.id}${i}E/600/400`,
+                        }
+                    };
+                    batch.set(doc(collection(db, "schedules")), eveningSchedule);
                 }
-            };
-            
-            const docRef = doc(collection(db, "schedules"));
-            batch.set(docRef, newSchedule);
+            }
         });
 
         await batch.commit();

@@ -12,28 +12,11 @@ import {
   writeBatch,
 } from "firebase/firestore";
 import type { Booking, Route, Schedule, Operator, BookingWithDetails, ScheduleWithDetails } from "@/lib/types";
-import { allBookings as mockBookings } from "@/lib/mock-data";
 
-// Note: Seeding bookings is tricky due to dependencies.
-// This is a placeholder and might not align perfectly with dynamic schedule/route IDs.
-async function seedBookings() {
-    const bookingsCol = collection(db, "bookings");
-    const snapshot = await getDocs(bookingsCol);
-    if (snapshot.empty) {
-        console.log("No bookings found, seeding database...");
-        const batch = writeBatch(db);
-        mockBookings.forEach(booking => {
-            const docRef = doc(collection(db, "bookings"));
-            batch.set(docRef, {...booking, userId: 'mockUserId'}); // Add a mock user ID
-        });
-        await batch.commit();
-        console.log("Bookings seeding complete.");
-    }
-}
+// Note: Seeding bookings is not ideal as they should be created dynamically.
+// The old seeding function is removed to prevent errors.
 
 export async function getBookings(): Promise<Booking[]> {
-  // await seedBookings(); // Seeding is disabled for bookings to avoid conflicts
-
   const bookingsCol = collection(db, "bookings");
   const q = query(bookingsCol, orderBy("date", "desc"));
   const bookingSnapshot = await getDocs(q);
