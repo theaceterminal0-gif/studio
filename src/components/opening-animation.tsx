@@ -42,11 +42,7 @@ export function OpeningAnimation({ onAnimationEnd }: { onAnimationEnd: () => voi
                         d={pathD}
                         stroke="hsl(var(--muted-foreground))"
                         strokeWidth="4"
-                        strokeDasharray="2000"
-                        strokeDashoffset="2000"
                         fill="transparent"
-                        className={cn(step >= 3 && 'animate-draw-path')}
-                        style={{ animationDuration: '2.5s' }}
                     />
                     
                     {/* Bus */}
