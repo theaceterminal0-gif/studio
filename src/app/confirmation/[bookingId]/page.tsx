@@ -14,7 +14,7 @@ import { db } from '@/lib/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 
 
-const TicketShape = ({ bookingId, schedule, route, preferredSeats, date, passengerName, passengerAge, passengerGender }: { 
+const TicketShape = ({ bookingId, schedule, route, preferredSeats, date, passengerName, passengerAge, passengerGender, qrCodeUrl }: { 
     bookingId: string; 
     schedule: ScheduleWithDetails, 
     route: Route, 
@@ -23,6 +23,7 @@ const TicketShape = ({ bookingId, schedule, route, preferredSeats, date, passeng
     passengerName: string | null,
     passengerAge: string | null,
     passengerGender: string | null,
+    qrCodeUrl: string | null,
 }) => {
     const formattedDate = date ? new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'N/A';
     
@@ -105,7 +106,7 @@ const TicketShape = ({ bookingId, schedule, route, preferredSeats, date, passeng
                     </div>
                 </div>
                 <div className="w-24 h-24 relative">
-                     <Image src={`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${bookingId}`} alt="QR Code" width={100} height={100} />
+                     {qrCodeUrl && <Image src={qrCodeUrl} alt="QR Code" width={100} height={100} />}
                 </div>
             </div>
         </div>
@@ -120,6 +121,7 @@ export default function ConfirmationPage() {
   const [schedule, setSchedule] = useState<ScheduleWithDetails | null>(null);
   const [route, setRoute] = useState<Route | null>(null);
   const [loading, setLoading] = useState(true);
+  const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
 
   const bookingId = params.bookingId;
   const scheduleId = searchParams.get('scheduleId');
@@ -130,6 +132,12 @@ export default function ConfirmationPage() {
   const passengerGender = searchParams.get('passengerGender');
 
   useEffect(() => {
+    // QR code URL generation must be done on the client side
+    if (typeof window !== 'undefined') {
+        const fullUrl = window.location.href;
+        setQrCodeUrl(`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(fullUrl)}`);
+    }
+
     if (scheduleId) {
       const fetchBookingData = async () => {
         setLoading(true);
@@ -204,6 +212,7 @@ export default function ConfirmationPage() {
                 passengerName={passengerName}
                 passengerAge={passengerAge}
                 passengerGender={passengerGender}
+                qrCodeUrl={qrCodeUrl}
             />
 
             <div className="mt-8 print:hidden">
