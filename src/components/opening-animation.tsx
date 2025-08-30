@@ -10,17 +10,18 @@ export function OpeningAnimation({ onAnimationEnd }: { onAnimationEnd: () => voi
 
     useEffect(() => {
         const timers = [
-            setTimeout(() => setStep(1), 100),       // Fade in bus and bubble
-            setTimeout(() => setStep(2), 2000),      // Fade out bubble
-            setTimeout(() => setStep(3), 2500),      // Start bus moving and path drawing
+            setTimeout(() => setStep(1), 100),       // Bus appears, starts moving to middle
+            setTimeout(() => setStep(2), 2100),      // Bus stops, bubble appears
+            setTimeout(() => setStep(3), 4100),      // Bubble disappears, bus continues
             setTimeout(() => setStep(4), 6500),      // Fade out everything
-            setTimeout(onAnimationEnd, 7500) // End of animation
+            setTimeout(onAnimationEnd, 7500)         // End of animation
         ];
 
         return () => timers.forEach(clearTimeout);
     }, [onAnimationEnd]);
 
-    const pathD = "M -100 300 Q 200 50 400 300 T 1000 300";
+    // New path: Starts top-left, dips down, then across
+    const pathD = "M 150 150 C 250 400, 400 100, 550 250 S 700 350, 850 300";
 
     return (
         <div className={cn(
@@ -38,26 +39,22 @@ export function OpeningAnimation({ onAnimationEnd }: { onAnimationEnd: () => voi
                     strokeDashoffset="2000"
                     fill="transparent"
                     className={cn(step >= 3 && 'animate-draw-path')}
+                    style={{ animationDuration: '2.5s' }}
                 />
                 
                 {/* Bus */}
                 <g>
                     {/* This animateMotion element is what moves the group along the path */}
                     <animateMotion
-                        begin={step === 3 ? '0s' : 'indefinite'}
-                        dur="4s"
+                        begin={step === 1 ? '0s' : 'indefinite'}
+                        dur="6.5s" // Total duration for the full path
                         fill="freeze"
                         path={pathD}
+                        keyPoints="0; 0.4; 1" // Start -> Pause Point -> End
+                        keyTimes="0; 0.3; 1"  // 30% of time to get to pause point
+                        calcMode="spline"
+                        keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"
                         rotate="auto"
-                    />
-                     <animateTransform 
-                        attributeName="transform"
-                        type="scale"
-                        begin={step === 3 ? '0s' : 'indefinite'}
-                        values="1; 1; 0.1"
-                        keyTimes="0; 0.5; 1"
-                        dur="4s"
-                        fill="freeze"
                     />
 
                     <foreignObject x="-25" y="-25" width="50" height="50">
@@ -73,7 +70,7 @@ export function OpeningAnimation({ onAnimationEnd }: { onAnimationEnd: () => voi
                     <foreignObject x="40" y="-40" width="100" height="50">
                         <div className={cn(
                             "bg-card border rounded-lg px-3 py-1 shadow-lg relative transition-opacity duration-300",
-                             step === 1 ? 'opacity-100 animate-fade-in' : 'opacity-0'
+                             step === 2 ? 'opacity-100 animate-fade-in' : 'opacity-0'
                         )}>
                             <p className="text-sm font-semibold">Lets go...</p>
                             <div className="absolute -left-2 top-1/2 -translate-y-1/2 w-0 h-0 border-t-8 border-t-transparent border-b-8 border-b-transparent border-r-8 border-r-card"></div>
