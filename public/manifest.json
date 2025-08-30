@@ -1,21 +1,21 @@
 {
-  "name": "Yatra Suraksha",
+  "name": "Yatra Suraksha - Bus Booking",
   "short_name": "Yatra",
-  "description": "Request and book bus tickets in Nepal with a unique seat request system. Yatra Suraksha ensures a smooth journey.",
+  "description": "Request and book bus tickets in Nepal with a unique seat request system.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {
-      "src": "/icons/icon-192x192.png",
+      "src": "/icon-192x192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/icons/icon-512x512.png",
+      "src": "/icon-512x512.png",
       "sizes": "512x512",
       "type": "image/png"
     }
-  ],
-  "start_url": "/",
-  "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff"
+  ]
 }
