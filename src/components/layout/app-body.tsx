@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from "@/components/auth-provider";
 import { OpeningAnimation } from "@/components/opening-animation";
@@ -11,24 +12,30 @@ export function AppBody({
 }: {
     children: React.ReactNode;
 }) {
-    const [showAnimation, setShowAnimation] = useState(false);
-    
+    const pathname = usePathname();
+    const [showAnimation, setShowAnimation] = useState(true);
+    const [isAnimationFinished, setIsAnimationFinished] = useState(false);
+
     useEffect(() => {
-        // Check session storage to see if the animation has already been played
-        if (!sessionStorage.getItem("hasSeenAnimation")) {
-        setShowAnimation(true);
-        sessionStorage.setItem("hasSeenAnimation", "true");
+        if (pathname === '/') {
+            setShowAnimation(true);
+            setIsAnimationFinished(false);
+        } else {
+            setShowAnimation(false);
+            setIsAnimationFinished(true);
         }
-    }, []);
-    
+    }, [pathname]);
+
     const handleAnimationEnd = () => {
-        setShowAnimation(false);
+        setIsAnimationFinished(true);
     }
+    
+    const shouldShowAnimation = pathname === '/' && !isAnimationFinished;
 
     return (
         <>
-            {showAnimation && <OpeningAnimation onAnimationEnd={handleAnimationEnd} />}
-            <div className={showAnimation ? 'hidden' : ''}>
+            {shouldShowAnimation && <OpeningAnimation onAnimationEnd={handleAnimationEnd} />}
+            <div className={shouldShowAnimation ? 'hidden' : ''}>
                 <AuthProvider>
                     <div className="relative flex min-h-screen flex-col bg-background">
                         {children}

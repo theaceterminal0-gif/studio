@@ -48,6 +48,7 @@ export function OpeningAnimation({ onAnimationEnd }: { onAnimationEnd: () => voi
                         dur="4s"
                         fill="freeze"
                         path={pathD}
+                        rotate="auto"
                     />
                      <animateTransform 
                         attributeName="transform"
@@ -83,4 +84,3 @@ export function OpeningAnimation({ onAnimationEnd }: { onAnimationEnd: () => voi
         </div>
     );
 }
-
