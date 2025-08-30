@@ -10,7 +10,7 @@ export function OpeningAnimation({ onAnimationEnd }: { onAnimationEnd: () => voi
 
     useEffect(() => {
         const timers = [
-            setTimeout(() => setStep(1), 100),       // Bus appears, starts moving to middle
+            setTimeout(() => setStep(1), 100),       // Bus appears, path starts drawing, bus starts moving
             setTimeout(() => setStep(2), 2100),      // Bus stops, bubble appears
             setTimeout(() => setStep(3), 4100),      // Bubble disappears, bus continues
             setTimeout(() => setStep(4), 6500),      // Fade out everything
@@ -20,7 +20,6 @@ export function OpeningAnimation({ onAnimationEnd }: { onAnimationEnd: () => voi
         return () => timers.forEach(clearTimeout);
     }, [onAnimationEnd]);
 
-    // New path: Starts top-left, dips down, then across
     const pathD = "M 150 150 C 250 400, 400 100, 550 250 S 700 350, 850 300";
 
     return (
@@ -36,25 +35,23 @@ export function OpeningAnimation({ onAnimationEnd }: { onAnimationEnd: () => voi
                     preserveAspectRatio="xMidYMid meet"
                     style={{ transform: 'rotateX(50deg) scale(0.9)', transformStyle: 'preserve-3d' }}
                 >
-                    {/* S-Curve Path */}
                     <path
                         id="animation-path"
+                        className={cn(step >= 1 ? 'animate-draw-path' : '')}
                         d={pathD}
                         stroke="hsl(var(--muted-foreground))"
                         strokeWidth="4"
                         fill="transparent"
                     />
                     
-                    {/* Bus */}
-                    <g>
-                        {/* This animateMotion element is what moves the group along the path */}
+                    <g className={cn(step >= 1 ? 'opacity-100' : 'opacity-0', 'transition-opacity duration-500')}>
                         <animateMotion
                             begin={step === 1 ? '0s' : 'indefinite'}
-                            dur="6.5s" // Total duration for the full path
+                            dur="6.4s"
                             fill="freeze"
                             path={pathD}
-                            keyPoints="0; 0.4; 1" // Start -> Pause Point -> End
-                            keyTimes="0; 0.3; 1"  // 30% of time to get to pause point
+                            keyPoints="0; 0.4; 1"
+                            keyTimes="0; 0.3; 1"
                             calcMode="spline"
                             keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"
                             rotate="auto"
@@ -62,14 +59,10 @@ export function OpeningAnimation({ onAnimationEnd }: { onAnimationEnd: () => voi
 
                         <foreignObject x="-50" y="-50" width="100" height="100">
                             <div className="w-full h-full flex items-center justify-center">
-                                <Bus className={cn(
-                                    "w-24 h-24 text-primary transition-opacity duration-500",
-                                    step >= 1 ? 'opacity-100' : 'opacity-0'
-                                )} />
+                                <Bus className="w-24 h-24 text-primary" />
                             </div>
                         </foreignObject>
 
-                        {/* Speech Bubble */}
                         <foreignObject x="70" y="-40" width="100" height="50" style={{ transform: 'rotateX(-50deg)'}}>
                             <div className={cn(
                                 "bg-card border rounded-lg px-3 py-1 shadow-lg relative transition-opacity duration-300",
