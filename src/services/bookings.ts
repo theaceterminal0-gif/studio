@@ -30,33 +30,30 @@ export async function getBookings(): Promise<Booking[]> {
 export async function getBookingsWithDetails(): Promise<BookingWithDetails[]> {
     const bookings = await getBookings();
     
-    const bookingsWithDetails = await Promise.all(
-        bookings.map(async (booking) => {
-            let route: Route | undefined;
-            let schedule: ScheduleWithDetails | undefined;
+    // Optimized data fetching
+    const routeDocs = await getDocs(collection(db, "routes"));
+    const routesMap = new Map(routeDocs.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() } as Route]));
 
-            if (booking.routeId) {
-                const routeDoc = await getDoc(doc(db, "routes", booking.routeId));
-                if (routeDoc.exists()) {
-                    route = { id: routeDoc.id, ...routeDoc.data() } as Route;
-                }
+    const scheduleDocs = await getDocs(collection(db, "schedules"));
+    const schedulesMap = new Map(scheduleDocs.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() } as Schedule]));
+    
+    const agencyDocs = await getDocs(collection(db, "agencies"));
+    const agenciesMap = new Map(agencyDocs.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() } as Operator]));
+
+    const bookingsWithDetails = bookings.map(booking => {
+        const scheduleData = schedulesMap.get(booking.scheduleId);
+        const route = routesMap.get(booking.routeId);
+
+        let schedule: ScheduleWithDetails | undefined;
+        if (scheduleData && route) {
+            const operator = agenciesMap.get(scheduleData.operatorId);
+            if (operator) {
+                 schedule = { ...scheduleData, route, operator };
             }
-
-            if (booking.scheduleId) {
-                const scheduleDoc = await getDoc(doc(db, "schedules", booking.scheduleId));
-                 if (scheduleDoc.exists()) {
-                    const scheduleData = { id: scheduleDoc.id, ...scheduleDoc.data() } as Schedule;
-                    
-                    const operatorDoc = await getDoc(doc(db, "agencies", scheduleData.operatorId));
-                    const operator = operatorDoc.exists() ? { id: operatorDoc.id, ...operatorDoc.data() } as Operator : undefined;
-                    
-                    schedule = { ...scheduleData, route: route!, operator: operator! };
-                }
-            }
-
-            return { ...booking, route, schedule };
-        })
-    );
+        }
+        
+        return { ...booking, route, schedule };
+    });
 
     return bookingsWithDetails;
 }
