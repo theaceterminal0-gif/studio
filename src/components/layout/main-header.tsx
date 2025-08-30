@@ -85,7 +85,7 @@ export function MainHeader() {
                 </DropdownMenuContent>
             </DropdownMenu>
             ) : (
-                <Button variant="outline" size="icon" className="border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary rounded-full" asChild>
+                <Button variant="secondary" size="icon" className="bg-primary-foreground hover:bg-primary-foreground/90 text-primary hover:text-primary rounded-full" asChild>
                     <Link href="/login">
                         <User className="h-5 w-5" />
                         <span className="sr-only">Login</span>
