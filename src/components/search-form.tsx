@@ -14,15 +14,9 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 import type { Route } from "@/lib/types";
+import { Combobox } from "@/components/ui/combobox";
 
 export function SearchForm({ routes }: { routes: Route[]}) {
   const router = useRouter();
@@ -35,6 +29,8 @@ export function SearchForm({ routes }: { routes: Route[]}) {
   const uniqueLocations = Array.from(
     new Set(routes.flatMap((r) => [r.from, r.to]))
   ).sort();
+
+  const locationOptions = uniqueLocations.map(location => ({ value: location, label: location }));
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,34 +60,22 @@ export function SearchForm({ routes }: { routes: Route[]}) {
             <div className="space-y-2">
               <div>
                 <label className="mb-1 block text-xs font-medium text-muted-foreground">From</label>
-                <Select value={from} onValueChange={setFrom}>
-                  <SelectTrigger className="bg-card border-0">
-                    <SelectValue placeholder="Select origin" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {uniqueLocations.map((location) => (
-                      <SelectItem key={location} value={location}>
-                        {location}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Combobox
+                    options={locationOptions}
+                    value={from}
+                    onChange={setFrom}
+                    placeholder="Select origin"
+                />
               </div>
               <div className="border-t border-border" />
               <div>
                 <label className="mb-1 block text-xs font-medium text-muted-foreground">To</label>
-                 <Select value={to} onValueChange={setTo}>
-                  <SelectTrigger className="bg-card border-0">
-                    <SelectValue placeholder="Select destination" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {uniqueLocations.map((location) => (
-                      <SelectItem key={location} value={location}>
-                        {location}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                 <Combobox
+                    options={locationOptions}
+                    value={to}
+                    onChange={setTo}
+                    placeholder="Select destination"
+                />
               </div>
             </div>
             <div className="absolute top-1/2 -translate-y-1/2 right-2">
@@ -139,4 +123,3 @@ export function SearchForm({ routes }: { routes: Route[]}) {
     </Card>
   );
 }
-
