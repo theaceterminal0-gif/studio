@@ -16,7 +16,7 @@ const SteeringWheelIcon = () => (
     xmlns="http://www.w3.org/2000/svg"
     width="24"
     height="24"
-    viewBox="0 0 24 24"
+    viewBox="0 0 24"
     fill="none"
     stroke="currentColor"
     strokeWidth="2"
@@ -83,63 +83,11 @@ export function SeatMap({ schedule, bookedSeats, womenOnlySeats, onProceed }: {
     onProceed(selectedSeats);
   };
 
-  // Add a check to prevent rendering if seatLayout is not yet available
   if (!seatLayout) {
     return <div className="text-center text-muted-foreground">Loading seat layout...</div>;
   }
 
   let seatCounter = 0;
-  const seatGrid = seatLayout.layout.map((row) => {
-    return row.map((seatType, colIndex) => {
-      const key = `${seatCounter}-${colIndex}`;
-      if (seatType === "seat") {
-        seatCounter++;
-        const seatId = seatCounter.toString();
-        const isSelected = selectedSeats.includes(seatId);
-        const isBooked = bookedSeats.includes(seatId);
-        const isForWomen = womenOnlySeats.includes(seatId);
-
-        return (
-          <button
-            key={key}
-            onClick={() => handleSeatClick(seatId)}
-            className={cn(
-              "flex flex-col items-center justify-center rounded-md text-xs transition-colors p-1 relative",
-              isBooked
-                ? "cursor-not-allowed"
-                : "hover:bg-muted",
-            )}
-            disabled={isBooked}
-          >
-            <SeatIcon className={cn(
-                isBooked ? "bg-muted-foreground/50 border-muted-foreground/50" : "border-muted-foreground",
-                isSelected && "border-primary border-4",
-                isForWomen && !isBooked && "border-pink-500 border-2"
-            )} />
-            <span className="mt-1">{seatId}</span>
-          </button>
-        );
-      }
-      if (seatType === "driver") {
-        return (
-          <div
-            key={key}
-            className="flex aspect-square items-center justify-center col-span-1"
-          >
-            <SteeringWheelIcon />
-          </div>
-        );
-      }
-      if (seatType === 'door') {
-        return (
-            <div key={key} className="flex items-center justify-center text-sm font-medium text-muted-foreground -rotate-90">
-                DOOR
-            </div>
-        )
-      }
-      return <div key={key} />;
-    });
-  });
 
   const totalCost = selectedSeats.length * schedule.price;
 
@@ -171,7 +119,55 @@ export function SeatMap({ schedule, bookedSeats, womenOnlySeats, onProceed }: {
                 gridTemplateColumns: `repeat(${seatLayout.cols}, minmax(0, 1fr))`,
               }}
             >
-              {seatGrid}
+              {seatLayout.layout.map((seatType, index) => {
+                const key = `${seatCounter}-${index}`;
+                if (seatType === "seat") {
+                    seatCounter++;
+                    const seatId = seatCounter.toString();
+                    const isSelected = selectedSeats.includes(seatId);
+                    const isBooked = bookedSeats.includes(seatId);
+                    const isForWomen = womenOnlySeats.includes(seatId);
+
+                    return (
+                    <button
+                        key={key}
+                        onClick={() => handleSeatClick(seatId)}
+                        className={cn(
+                        "flex flex-col items-center justify-center rounded-md text-xs transition-colors p-1 relative",
+                        isBooked
+                            ? "cursor-not-allowed"
+                            : "hover:bg-muted",
+                        )}
+                        disabled={isBooked}
+                    >
+                        <SeatIcon className={cn(
+                            isBooked ? "bg-muted-foreground/50 border-muted-foreground/50" : "border-muted-foreground",
+                            isSelected && "border-primary border-4",
+                            isForWomen && !isBooked && "border-pink-500 border-2"
+                        )} />
+                        <span className="mt-1">{seatId}</span>
+                    </button>
+                    );
+                }
+                if (seatType === "driver") {
+                    return (
+                    <div
+                        key={key}
+                        className="flex aspect-square items-center justify-center col-span-1"
+                    >
+                        <SteeringWheelIcon />
+                    </div>
+                    );
+                }
+                if (seatType === 'door') {
+                    return (
+                        <div key={key} className="flex items-center justify-center text-sm font-medium text-muted-foreground -rotate-90">
+                            DOOR
+                        </div>
+                    )
+                }
+                return <div key={key} />;
+              })}
             </div>
         </div>
 

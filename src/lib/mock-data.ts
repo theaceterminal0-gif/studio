@@ -69,13 +69,13 @@ export const defaultSeatLayout: SeatLayout = {
   rows: 8,
   cols: 5,
   layout: [
-    ["empty", "empty", "empty", "door", "driver"],
-    ["seat", "seat", "aisle", "seat", "seat"],
-    ["seat", "seat", "aisle", "seat", "seat"],
-    ["seat", "seat", "aisle", "seat", "seat"],
-    ["seat", "seat", "aisle", "seat", "seat"],
-    ["seat", 'seat', "aisle", "seat", "seat"],
-    ["seat", "seat", "aisle", "seat", "seat"],
-    ["seat", "seat", "seat", "seat", "seat"],
+    "empty", "empty", "empty", "door", "driver",
+    "seat", "seat", "aisle", "seat", "seat",
+    "seat", "seat", "aisle", "seat", "seat",
+    "seat", "seat", "aisle", "seat", "seat",
+    "seat", "seat", "aisle", "seat", "seat",
+    "seat", 'seat', "aisle", "seat", "seat",
+    "seat", "seat", "aisle", "seat", "seat",
+    "seat", "seat", "seat", "seat", "seat",
   ]
 };

@@ -41,23 +41,31 @@ const SteeringWheelIcon = () => (
 );
 
 const BusLayoutEditor = ({ seatLayout, setSeatLayout }: { seatLayout: SeatLayout, setSeatLayout: (layout: SeatLayout) => void }) => {
-  const handleCellClick = (rowIndex: number, colIndex: number) => {
+  const handleCellClick = (index: number) => {
     const newLayout = { ...seatLayout };
-    const currentType = newLayout.layout[rowIndex][colIndex];
+    const currentType = newLayout.layout[index];
     const nextTypeIndex = (cellTypes.indexOf(currentType) + 1) % cellTypes.length;
-    newLayout.layout[rowIndex][colIndex] = cellTypes[nextTypeIndex];
-    setSeatLayout(newLayout);
+    const newLayoutArray = [...newLayout.layout];
+    newLayoutArray[index] = cellTypes[nextTypeIndex];
+    setSeatLayout({ ...newLayout, layout: newLayoutArray });
   };
   
   const handleDimensionChange = (dim: 'rows' | 'cols', value: number) => {
     const newRows = dim === 'rows' ? value : seatLayout.rows;
     const newCols = dim === 'cols' ? value : seatLayout.cols;
-    const newLayoutGrid: SeatLayoutCell[][] = Array.from({ length: newRows }, (_, r) =>
-        Array.from({ length: newCols }, (_, c) => {
-            return seatLayout.layout[r]?.[c] || 'empty';
-        })
-    );
-    setSeatLayout({ rows: newRows, cols: newCols, layout: newLayoutGrid });
+    const newSize = newRows * newCols;
+    const currentSize = seatLayout.layout.length;
+    const newLayoutArray = [...seatLayout.layout];
+
+    if (newSize > currentSize) {
+      for (let i = currentSize; i < newSize; i++) {
+        newLayoutArray.push('empty');
+      }
+    } else {
+      newLayoutArray.length = newSize;
+    }
+
+    setSeatLayout({ rows: newRows, cols: newCols, layout: newLayoutArray });
   }
 
   return (
@@ -75,20 +83,18 @@ const BusLayoutEditor = ({ seatLayout, setSeatLayout }: { seatLayout: SeatLayout
         <p className="text-sm text-muted-foreground">Click on a cell below to change its type (Seat, Aisle, Door, etc.)</p>
         <div className="bg-muted/50 p-2 rounded-md overflow-auto">
              <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${seatLayout.cols}, minmax(0, 1fr))`}}>
-                {seatLayout.layout.map((row, rowIndex) => (
-                    row.map((cell, colIndex) => (
-                        <button 
-                            key={`${rowIndex}-${colIndex}`} 
-                            type="button" 
-                            onClick={() => handleCellClick(rowIndex, colIndex)}
-                            className="flex h-10 w-10 items-center justify-center rounded-md border-2 border-dashed"
-                        >
-                            {cell === 'seat' && <Armchair className="h-5 w-5" />}
-                            {cell === 'driver' && <SteeringWheelIcon />}
-                            {cell === 'door' && <DoorOpen className="h-5 w-5 text-destructive" />}
-                            {cell === 'aisle' && <div className="h-full w-2 bg-gray-300 rounded-full" />}
-                        </button>
-                    ))
+                {seatLayout.layout.map((cell, index) => (
+                    <button 
+                        key={index} 
+                        type="button" 
+                        onClick={() => handleCellClick(index)}
+                        className="flex h-10 w-10 items-center justify-center rounded-md border-2 border-dashed"
+                    >
+                        {cell === 'seat' && <Armchair className="h-5 w-5" />}
+                        {cell === 'driver' && <SteeringWheelIcon />}
+                        {cell === 'door' && <DoorOpen className="h-5 w-5 text-destructive" />}
+                        {cell === 'aisle' && <div className="h-full w-2 bg-gray-300 rounded-full" />}
+                    </button>
                 ))}
             </div>
         </div>
@@ -180,7 +186,7 @@ export default function BusesPage() {
     }
 
     try {
-      const totalSeats = seatLayout.layout.flat().filter(cell => cell === 'seat').length;
+      const totalSeats = seatLayout.layout.filter(cell => cell === 'seat').length;
       
       const busData: Omit<Bus, 'id'> = {
         numberPlate,

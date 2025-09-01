@@ -7,7 +7,7 @@ export type SeatLayoutCell = "seat" | "aisle" | "empty" | "driver" | "door";
 export type SeatLayout = {
   rows: number;
   cols: number;
-  layout: SeatLayoutCell[][]; // 2D array representing the grid
+  layout: SeatLayoutCell[]; // Changed to a flat array
 };
 
 export type Operator = {

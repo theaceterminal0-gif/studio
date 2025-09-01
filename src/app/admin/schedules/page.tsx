@@ -82,7 +82,7 @@ const SeatLayoutEditor = ({ bus, womenOnlySeats, setWomenOnlySeats, unavailableS
                 gridTemplateColumns: `repeat(${layout.cols}, minmax(0, 1fr))`,
               }}
             >
-                {layout.layout.flat().map((seatType, index) => {
+                {layout.layout.map((seatType, index) => {
                     if (seatType === 'seat') {
                         seatCounter++;
                         const seatId = seatCounter.toString();
@@ -420,7 +420,7 @@ export default function SchedulesPage() {
                         <Label>Seat Status ({totalSeats} Seats)</Label>
                         <div className="border rounded-lg p-4 bg-muted/50 mt-2">
                             <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${selectedSchedule.bus.seatLayout.cols}, minmax(0, 1fr))`}}>
-                                {selectedSchedule.bus.seatLayout.layout.flat().map((cell, idx) => {
+                                {selectedSchedule.bus.seatLayout.layout.map((cell, idx) => {
                                     if(cell === 'seat') return <Armchair key={idx} className="w-6 h-6 text-muted-foreground" />;
                                     return <div key={idx} />;
                                 })}
