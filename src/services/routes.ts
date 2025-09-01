@@ -19,22 +19,37 @@ import { allRoutes as mockRoutes } from "@/lib/mock-data";
 async function seedRoutes() {
     const routesCol = collection(db, "routes");
     const snapshot = await getDocs(routesCol);
-    if (snapshot.empty) {
-        console.log("No routes found, seeding database...");
-        const batch = writeBatch(db);
+
+    const needsSeeding = snapshot.empty || snapshot.docs.some(d => !d.data().from.includes('('));
+
+    if (needsSeeding) {
+        console.log("Routes are empty or outdated, re-seeding database...");
+        
+        // Delete old routes if they exist
+        if (!snapshot.empty) {
+            const deleteBatch = writeBatch(db);
+            snapshot.docs.forEach(doc => {
+                deleteBatch.delete(doc.ref);
+            });
+            await deleteBatch.commit();
+            console.log("Old routes deleted.");
+        }
+
+        // Add new routes
+        const addBatch = writeBatch(db);
         mockRoutes.forEach(route => {
             const docRef = doc(routesCol);
-            batch.set(docRef, route);
+            addBatch.set(docRef, route);
         });
-        await batch.commit();
-        console.log("Route seeding complete.");
+        await addBatch.commit();
+        console.log("Route re-seeding complete.");
     }
 }
 
 
 // Note: In a real-world application, you'd want to add error handling and validation.
 export async function getRoutes(): Promise<Route[]> {
-  await seedRoutes(); // Seed the database if it's empty.
+  await seedRoutes(); // Seed the database if it's empty or outdated.
 
   const routesCol = collection(db, "routes");
   const q = query(routesCol, orderBy("from"));
