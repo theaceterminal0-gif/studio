@@ -15,6 +15,8 @@ const qrCodeRegion = {
     height: 250
 };
 
+const videoContainerId = "qr-reader";
+
 export default function ScanPage() {
     const router = useRouter();
     const { toast } = useToast();
@@ -24,7 +26,7 @@ export default function ScanPage() {
     const [cameraStatus, setCameraStatus] = useState<'idle' | 'requesting' | 'streaming'>('idle');
 
     const html5QrCodeRef = useRef<Html5Qrcode | null>(null);
-    const videoContainerId = "qr-reader";
+    const qrReaderElementRef = useRef<HTMLDivElement | null>(null);
 
     // Effect for handling successful scan
     useEffect(() => {
@@ -35,24 +37,17 @@ export default function ScanPage() {
 
     // Effect for initializing and starting scanner
     useEffect(() => {
-        if (typeof window === 'undefined' || html5QrCodeRef.current) {
+        if (!qrReaderElementRef.current || html5QrCodeRef.current) {
             return;
         }
 
-        const qrScanner = new Html5Qrcode(videoContainerId);
+        const qrScanner = new Html5Qrcode(qrReaderElementRef.current);
         html5QrCodeRef.current = qrScanner;
 
         const startScanner = async () => {
             setCameraStatus('requesting');
             setError(null);
             try {
-                const cameras = await Html5Qrcode.getCameras();
-                if (!cameras || cameras.length === 0) {
-                    setError("No cameras found. Please check your device settings.");
-                    setCameraStatus('idle');
-                    return;
-                }
-
                 await qrScanner.start(
                     { facingMode: 'environment' },
                     {
@@ -61,7 +56,9 @@ export default function ScanPage() {
                         aspectRatio: 1.0,
                     },
                     (decodedText: string, result: Html5QrcodeResult) => {
-                        qrScanner.pause(true); // Pause scanning on success
+                        if (html5QrCodeRef.current?.isScanning) {
+                            html5QrCodeRef.current.pause(true);
+                        }
                         setScanResult(decodedText);
                     },
                     (errorMessage: string, error: Html5QrcodeError) => {
@@ -72,22 +69,45 @@ export default function ScanPage() {
                 setCameraStatus('streaming');
 
             } catch (err: any) {
-                setError(`Failed to start QR scanner: ${err?.message || 'Unknown error'}. Please ensure camera permissions are granted.`);
+                if (err.name === 'NotAllowedError') {
+                    setError('Camera access was denied. Please grant permission in your browser settings.');
+                } else if (err.name === 'NotFoundError') {
+                     setError("No cameras found. Please check your device settings.");
+                } else {
+                    setError(`Failed to start QR scanner: ${err?.message || 'Unknown error'}.`);
+                }
                 setIsScanning(false);
                 setCameraStatus('idle');
             }
         };
 
-        startScanner();
-
-        return () => {
-            qrScanner.stop().catch(err => {
-                // This can fail if the scanner isn't running, which is fine on cleanup
-            }).finally(() => {
-                html5QrCodeRef.current = null;
-                setIsScanning(false);
+        Html5Qrcode.getCameras()
+            .then(cameras => {
+                if (cameras && cameras.length) {
+                    startScanner();
+                } else {
+                    setError("No cameras found. Please check your device settings.");
+                    setCameraStatus('idle');
+                }
+            })
+            .catch(err => {
+                setError(`Failed to get camera list: ${err.message}`);
                 setCameraStatus('idle');
             });
+
+
+        return () => {
+            if (html5QrCodeRef.current?.isScanning) {
+                html5QrCodeRef.current.stop().catch(err => {
+                    // This can fail if the scanner isn't running, which is fine on cleanup
+                }).finally(() => {
+                    html5QrCodeRef.current = null;
+                    setIsScanning(false);
+                    setCameraStatus('idle');
+                });
+            } else {
+                 html5QrCodeRef.current = null;
+            }
         };
     }, []);
     
@@ -133,24 +153,25 @@ export default function ScanPage() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <div 
-                        id={videoContainerId} 
                         className="w-full aspect-square bg-muted rounded-lg border-dashed border-2 flex items-center justify-center overflow-hidden"
                     >
-                         {cameraStatus !== 'streaming' && (
-                            <div className="text-center text-muted-foreground p-4">
-                                {cameraStatus === 'requesting' ? (
-                                    <>
-                                        <Camera className="mx-auto h-12 w-12 animate-pulse" />
-                                        <p className="mt-2">Requesting Camera Access...</p>
-                                    </>
-                                ) : (
-                                    <>
-                                        <VideoOff className="mx-auto h-12 w-12" />
-                                        <p className="mt-2">Camera is off or unavailable.</p>
-                                    </>
-                                )}
-                            </div>
-                        )}
+                         <div ref={qrReaderElementRef} style={{ width: '100%', height: '100%' }}>
+                            {cameraStatus !== 'streaming' && (
+                                <div className="text-center text-muted-foreground p-4 h-full flex flex-col justify-center">
+                                    {cameraStatus === 'requesting' ? (
+                                        <>
+                                            <Camera className="mx-auto h-12 w-12 animate-pulse" />
+                                            <p className="mt-2">Requesting Camera Access...</p>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <VideoOff className="mx-auto h-12 w-12" />
+                                            <p className="mt-2">Camera is off or unavailable.</p>
+                                        </>
+                                    )}
+                                </div>
+                            )}
+                         </div>
                     </div>
 
                     {error && (
