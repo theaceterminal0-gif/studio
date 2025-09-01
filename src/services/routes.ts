@@ -20,12 +20,13 @@ async function seedRoutes() {
     const routesCol = collection(db, "routes");
     const snapshot = await getDocs(routesCol);
 
-    const needsSeeding = snapshot.empty || snapshot.docs.some(d => !d.data().from.includes('('));
+    // Simple check: if the number of routes in db doesn't match mock data, re-seed.
+    const needsSeeding = snapshot.size !== mockRoutes.length;
 
     if (needsSeeding) {
-        console.log("Routes are empty or outdated, re-seeding database...");
+        console.log("Route data mismatch, re-seeding database...");
         
-        // Delete old routes if they exist
+        // Delete old routes if they exist to ensure a clean slate
         if (!snapshot.empty) {
             const deleteBatch = writeBatch(db);
             snapshot.docs.forEach(doc => {
@@ -35,7 +36,7 @@ async function seedRoutes() {
             console.log("Old routes deleted.");
         }
 
-        // Add new routes
+        // Add new routes from mock data
         const addBatch = writeBatch(db);
         mockRoutes.forEach(route => {
             const docRef = doc(routesCol);
@@ -76,3 +77,5 @@ export async function deleteRoute(id: string): Promise<void> {
     const routeDoc = doc(db, "routes", id);
     await deleteDoc(routeDoc);
 }
+
+    

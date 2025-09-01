@@ -96,3 +96,5 @@ export const premiumSeatLayout: SeatLayout = {
     5: ["seat", "seat", "seat", "seat"],
   }
 }
+
+    
