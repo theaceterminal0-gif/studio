@@ -16,7 +16,7 @@ import {
   collectionGroup,
 } from "firebase/firestore";
 import type { Schedule, ScheduleWithDetails, Route, Operator, Amenity, Bus } from "@/lib/types";
-import { defaultSeatLayout, premiumSeatLayout } from "@/lib/mock-data";
+import { standardBusLayout } from "@/lib/mock-data";
 
 // --- Pricing Logic ---
 
@@ -107,7 +107,7 @@ async function seedSchedules() {
                     price: finalPrice,
                     duration: `${durationHours} hours`,
                     amenities: amenities,
-                    seatLayout: isTouristBus ? premiumSeatLayout : defaultSeatLayout,
+                    seatLayout: standardBusLayout,
                 };
                 batch.set(doc(collection(db, "schedules")), schedule);
             }
@@ -180,9 +180,10 @@ export async function getSchedulesWithDetails(): Promise<ScheduleWithDetails[]> 
 
 
 export async function addSchedule(schedule: Omit<Schedule, "id">): Promise<Schedule> {
+  const newScheduleData = { ...schedule, seatLayout: standardBusLayout };
   const schedulesCol = collection(db, "schedules");
-  const docRef = await addDoc(schedulesCol, schedule);
-  return { id: docRef.id, ...schedule };
+  const docRef = await addDoc(schedulesCol, newScheduleData);
+  return { id: docRef.id, ...newScheduleData };
 }
 
 export async function updateSchedule(id: string, schedule: Partial<Omit<Schedule, "id">>): Promise<void> {

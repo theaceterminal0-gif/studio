@@ -64,37 +64,24 @@ export const allOperators: Omit<Operator, 'id'>[] = [
   { name: "Karnali River Adventures", phone: "9858000012", email: "info@karnali.com" }
 ];
 
-export const defaultSeatLayout: SeatLayout = {
-  rows: 7,
+export const standardBusLayout: SeatLayout = {
+  rows: 8,
   cols: 5,
-  gapCol: 3,
+  gapCol: 2,
   gapRow: 0,
-  doorPos: 4,
+  doorPos: 0, // row index for door
   layout: {
-    0: ["driver", "empty", "aisle", "seat", "empty"],
+    0: ["driver", "empty", "aisle", "door", "door"],
     1: ["seat", "seat", "aisle", "seat", "seat"],
     2: ["seat", "seat", "aisle", "seat", "seat"],
-    3: ["door", "door", "aisle", "seat", "seat"],
+    3: ["seat", "seat", "aisle", "seat", "seat"],
     4: ["seat", "seat", "aisle", "seat", "seat"],
     5: ["seat", "seat", "aisle", "seat", "seat"],
-    6: ["seat", "seat", "seat", "seat", "seat"],
+    6: ["seat", "seat", "aisle", "seat", "seat"],
+    7: ["seat", "seat", "aisle", "seat", "seat"],
   },
 };
 
-export const premiumSeatLayout: SeatLayout = {
-  rows: 6,
-  cols: 4,
-  gapCol: 2,
-  gapRow: 0,
-  doorPos: 0,
-  layout: {
-    0: ["driver", "door", "aisle", "seat"],
-    1: ["seat", "seat", "aisle", "seat"],
-    2: ["seat", "seat", "aisle", "seat"],
-    3: ["seat", "seat", "aisle", "seat"],
-    4: ["seat", "seat", "aisle", "seat"],
-    5: ["seat", "seat", "seat", "seat"],
-  }
-}
-
+export const defaultSeatLayout: SeatLayout = standardBusLayout;
+export const premiumSeatLayout: SeatLayout = standardBusLayout;
     

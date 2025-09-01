@@ -34,7 +34,7 @@ import { getSchedulesWithDetails, deleteSchedule, addSchedule, updateSchedule } 
 import { getRoutes } from "@/services/routes";
 import { getAgencies } from "@/services/agencies";
 import { getBuses } from "@/services/buses";
-import { defaultSeatLayout } from "@/lib/mock-data";
+import { standardBusLayout } from "@/lib/mock-data";
 
 
 const SeatLayoutView = ({ layout }: { layout: Schedule['seatLayout']}) => {
@@ -185,7 +185,7 @@ export default function SchedulesPage() {
               price: Number(price),
               duration: '8 hours', // placeholder
               amenities: ['AC', 'WiFi'], // placeholder
-              seatLayout: defaultSeatLayout,
+              seatLayout: standardBusLayout,
               stops: scheduleStops,
           };
           await addSchedule(newSchedule);
