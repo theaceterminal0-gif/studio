@@ -32,9 +32,8 @@ const SteeringWheelIcon = () => (
   </svg>
 );
 
-export function SeatMap({ schedule, bookedSeats }: { schedule: Schedule, bookedSeats: string[] }) {
+export function SeatMap({ schedule, bookedSeats, onProceed }: { schedule: Schedule, bookedSeats: string[], onProceed: (seats: string[]) => void }) {
   const [selectedSeats, setSelectedSeats] = useState<string[]>([]);
-  const router = useRouter();
   const { toast } = useToast();
 
   const handleSeatClick = (seatId: string) => {
@@ -57,7 +56,7 @@ export function SeatMap({ schedule, bookedSeats }: { schedule: Schedule, bookedS
       });
       return;
     }
-    router.push(`/payment/${schedule.id}?seats=${selectedSeats.join(",")}`);
+    onProceed(selectedSeats);
   };
 
   let seatCounter = 0;
@@ -80,7 +79,7 @@ export function SeatMap({ schedule, bookedSeats }: { schedule: Schedule, bookedS
                 ? "text-muted-foreground/50 bg-secondary/30 cursor-not-allowed"
                 : "hover:bg-muted",
               isSelected && "bg-primary text-primary-foreground",
-              !isSelected && !isBooked && "text-green-600 bg-green-100"
+              !isSelected && !isBooked && "bg-green-100"
             )}
             disabled={isBooked}
           >
@@ -117,7 +116,7 @@ export function SeatMap({ schedule, bookedSeats }: { schedule: Schedule, bookedS
     <div>
         <div className="grid grid-cols-2 gap-x-4 gap-y-2 mb-4 text-sm">
             <div className="flex items-center gap-2">
-                <div className="h-5 w-5 rounded-md border flex items-center justify-center bg-green-100"><Armchair className="w-4 h-4 text-green-600"/></div>
+                <div className="h-5 w-5 rounded-md border flex items-center justify-center bg-green-100 text-green-600"><Armchair className="w-4 h-4"/></div>
                 <span>Available</span>
             </div>
             <div className="flex items-center gap-2">
@@ -166,7 +165,7 @@ export function SeatMap({ schedule, bookedSeats }: { schedule: Schedule, bookedS
             onClick={handleProceedToPayment}
             className="w-full mt-4 h-12"
         >
-            Pay Now
+            Proceed to Book
         </Button>
     </div>
   );
