@@ -58,25 +58,7 @@ export default function Home({ searchParams }: { searchParams: { from?: string, 
           <SearchForm routes={routes} onSearch={handleSearch} isSearching={isSearching} />
         </div>
       </div>
-      <div className="bg-background rounded-t-3xl -mt-4">
-        <div className="container mx-auto px-4 py-8">
-          <div className="mt-2 space-y-6">
-              <div className="relative h-48 w-full rounded-lg overflow-hidden">
-                <Image
-                  src="https://picsum.photos/800/400"
-                  alt="Scenic bus journey in Nepal"
-                  fill
-                  style={{ objectFit: 'cover' }}
-                  data-ai-hint="himalayas nepal"
-                />
-                 <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                    <h3 className="text-white text-2xl font-bold text-center p-4">Your Adventure in Nepal Awaits</h3>
-                </div>
-              </div>
-            </div>
-        </div>
-      </div>
-
+      
        <Sheet open={isResultsOpen} onOpenChange={setIsResultsOpen}>
         <SheetContent side="bottom" className="h-[70vh] rounded-t-2xl">
           <SheetHeader>
