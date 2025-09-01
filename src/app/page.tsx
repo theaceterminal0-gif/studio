@@ -7,7 +7,6 @@ import { BusCard } from "@/components/bus-card";
 import { getSchedulesWithDetails } from "@/services/schedules";
 import { getRoutes } from "@/services/routes";
 import type { ScheduleWithDetails, Route } from "@/lib/types";
-import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Sheet,
   SheetContent,
@@ -15,8 +14,6 @@ import {
   SheetTitle,
   SheetDescription,
 } from "@/components/ui/sheet";
-import { TicketPercent, Loader2 } from "lucide-react";
-import Image from "next/image";
 import { MainHeader } from "@/components/layout/main-header";
 
 export default function Home({ searchParams }: { searchParams: { from?: string, to?: string, date?: string }}) {
@@ -48,15 +45,13 @@ export default function Home({ searchParams }: { searchParams: { from?: string, 
   };
 
   return (
-    <main>
-      <div className="bg-primary">
-        <div className="container mx-auto px-4 pt-4 pb-8">
-          <MainHeader />
-          <h1 className="text-2xl md:text-3xl font-bold text-primary-foreground mt-4">
-            Namaste! Where to today?
-          </h1>
-          <SearchForm routes={routes} onSearch={handleSearch} isSearching={isSearching} />
-        </div>
+    <main className="bg-primary flex-grow">
+      <div className="container mx-auto px-4 pt-4 pb-8">
+        <MainHeader />
+        <h1 className="text-2xl md:text-3xl font-bold text-primary-foreground mt-4">
+          Namaste! Where to today?
+        </h1>
+        <SearchForm routes={routes} onSearch={handleSearch} isSearching={isSearching} />
       </div>
       
        <Sheet open={isResultsOpen} onOpenChange={setIsResultsOpen}>
