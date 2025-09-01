@@ -1,25 +1,34 @@
 
+
 import {NextResponse} from 'next/server';
 import type {NextRequest} from 'next/server';
 
 export function middleware(request: NextRequest) {
   const adminCookie = request.cookies.get('admin-auth');
+  const pathname = request.nextUrl.pathname;
 
-  if (request.nextUrl.pathname.startsWith('/admin') && !request.nextUrl.pathname.startsWith('/admin/login')) {
+  // Protect all /admin routes except /admin/login
+  if (pathname.startsWith('/admin') && !pathname.startsWith('/admin/login')) {
     if (!adminCookie || adminCookie.value !== 'true') {
       return NextResponse.redirect(new URL('/admin/login', request.url));
     }
   }
 
-  if (request.nextUrl.pathname.startsWith('/admin/login')) {
+  // Redirect logged-in admins from the login page
+  if (pathname.startsWith('/admin/login')) {
     if (adminCookie && adminCookie.value === 'true') {
       return NextResponse.redirect(new URL('/admin', request.url));
     }
+  }
+
+  // The /verify/[bookingId] page should be publicly accessible for the scanner to work
+  if (pathname.startsWith('/verify/')) {
+    return NextResponse.next();
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/admin/login'],
+  matcher: ['/admin/:path*', '/admin/login', '/verify/:path*'],
 };

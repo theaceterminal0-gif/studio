@@ -1,7 +1,8 @@
 
+
 "use client";
 
-import { Home, Settings, Package, Users, Bus, Route as RouteIcon, BarChart, Ticket, Building, Search, CalendarClock } from "lucide-react";
+import { Home, Settings, Package, Users, Bus, Route as RouteIcon, BarChart, Ticket, Building, Search, CalendarClock, QrCode } from "lucide-react";
 import {
   Sidebar,
   SidebarProvider,
@@ -20,6 +21,7 @@ import { usePathname } from "next/navigation";
 import React from "react";
 import { Input } from "@/components/ui/input";
 import { SearchProvider, useSearch } from "@/hooks/use-search";
+import { Separator } from "@/components/ui/separator";
 
 const SearchInput = () => {
     const { searchQuery, setSearchQuery } = useSearch();
@@ -109,6 +111,14 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
                     <BarChart /> Reports
                     </SidebarMenuButton>
                 </Link>
+                </SidebarMenuItem>
+                <Separator className="my-2" />
+                <SidebarMenuItem>
+                  <Link href="/admin/scan">
+                    <SidebarMenuButton isActive={isActive("/admin/scan")}>
+                      <QrCode /> Ticket Validator
+                    </SidebarMenuButton>
+                  </Link>
                 </SidebarMenuItem>
             </SidebarMenu>
             </SidebarContent>
