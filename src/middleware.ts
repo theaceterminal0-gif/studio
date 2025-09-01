@@ -7,8 +7,8 @@ export function middleware(request: NextRequest) {
   const adminCookie = request.cookies.get('admin-auth');
   const pathname = request.nextUrl.pathname;
 
-  // Protect all /admin routes except /admin/login
-  if (pathname.startsWith('/admin') && !pathname.startsWith('/admin/login')) {
+  // Protect all /admin routes except /admin/login and /admin/scan
+  if (pathname.startsWith('/admin') && !pathname.startsWith('/admin/login') && !pathname.startsWith('/admin/scan')) {
     if (!adminCookie || adminCookie.value !== 'true') {
       return NextResponse.redirect(new URL('/admin/login', request.url));
     }
