@@ -29,6 +29,7 @@ import { useSearch } from "@/hooks/use-search";
 import { useToast } from "@/hooks/use-toast";
 import { getBuses, addBus, updateBus, deleteBus, uploadImage } from "@/services/buses";
 import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
 
 export default function BusesPage() {
   const [buses, setBuses] = useState<Bus[]>([]);
@@ -252,3 +253,5 @@ export default function BusesPage() {
     </>
   );
 }
+
+    
