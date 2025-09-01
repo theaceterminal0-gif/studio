@@ -15,7 +15,7 @@ import {
   getDoc,
   collectionGroup,
 } from "firebase/firestore";
-import type { Schedule, ScheduleWithDetails, Route, Operator, Amenity } from "@/lib/types";
+import type { Schedule, ScheduleWithDetails, Route, Operator, Amenity, Bus } from "@/lib/types";
 import { defaultSeatLayout, premiumSeatLayout } from "@/lib/mock-data";
 
 // --- Pricing Logic ---
@@ -59,8 +59,11 @@ async function seedSchedules() {
         const agenciesSnapshot = await getDocs(collection(db, "agencies"));
         const agencies: Operator[] = agenciesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Operator));
 
-        if(routes.length === 0 || agencies.length === 0) {
-            console.log("Cannot seed schedules without routes and agencies. Please seed them first.");
+        const busesSnapshot = await getDocs(collection(db, "buses"));
+        const buses: Bus[] = busesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Bus));
+
+        if(routes.length === 0 || agencies.length === 0 || buses.length === 0) {
+            console.log("Cannot seed schedules without routes, agencies, and buses. Please seed them first.");
             return;
         }
 
@@ -69,19 +72,19 @@ async function seedSchedules() {
         
         routes.forEach((route, index) => {
             // Create 2-3 schedules for each route
-            for (let i = 0; i < (route.distance > 200 ? 3 : 2) ; i++) {
+            for (let i = 0; i < (route.distance > 200 ? 2 : 1) ; i++) {
                 const operator = agencies[(index + i) % agencies.length];
+                const bus = buses[(index + i) % buses.length];
                 const isTouristBus = operator.name.toLowerCase().includes("tourist");
                 const isDeluxeBus = operator.name.toLowerCase().includes("deluxe");
 
                 const basePrice = getPriceFromDistance(route.distance);
                 
-                // Adjust price based on bus type
                 let busTypeFactor = 1.0;
                 if (isTouristBus) busTypeFactor = 1.5;
                 else if (isDeluxeBus) busTypeFactor = 1.2;
 
-                const finalPrice = Math.round((basePrice * busTypeFactor * seasonalFactor) / 50) * 50; // Round to nearest 50
+                const finalPrice = Math.round((basePrice * busTypeFactor * seasonalFactor) / 50) * 50;
 
                 const amenities: Amenity[] = isTouristBus 
                     ? ["AC", "WiFi", "Water Bottle", "Blankets"] 
@@ -89,28 +92,22 @@ async function seedSchedules() {
                     ? ["AC", "Charging Port", "Water Bottle"]
                     : ["Fan", "Charging Port"];
 
-                // Vary departure times
-                const departureHour = (i % 2 === 0) ? (6 + i) : (18 + i); // Morning and Evening/Night slots
+                const departureHour = (i % 2 === 0) ? (6 + i) : (18 + i);
                 const departure = `${departureHour.toString().padStart(2, '0')}:${(i*15) % 60 === 0 ? '00' : (i*15)%60}`;
                 
-                // Simple duration calculation
                 const durationHours = Math.round(route.distance / 40);
                 const arrival = `${(departureHour + durationHours) % 24}:${(i*15) % 60 === 0 ? '00' : (i*15)%60}`;
 
                 const schedule: Omit<Schedule, 'id'> = {
                     routeId: route.id,
                     operatorId: operator.id,
+                    busId: bus.id,
                     departure: departure,
                     arrival: arrival,
                     price: finalPrice,
                     duration: `${durationHours} hours`,
                     amenities: amenities,
                     seatLayout: isTouristBus ? premiumSeatLayout : defaultSeatLayout,
-                    bus: {
-                        numberPlate: `NA ${3 + (i%4)} PA ${2000 + index * 10 + i}`,
-                        driverName: `Driver ${index}${i}`,
-                        photoUrl: `https://picsum.photos/seed/${route.id}${i}/600/400`,
-                    }
                 };
                 batch.set(doc(collection(db, "schedules")), schedule);
             }
@@ -141,14 +138,16 @@ export async function getSchedulesWithDetails(): Promise<ScheduleWithDetails[]> 
     const schedules = await getSchedules();
 
     // Fetch all related data in parallel for efficiency
-    const [routesSnapshot, operatorsSnapshot, allBookedSeatsSnapshot] = await Promise.all([
+    const [routesSnapshot, operatorsSnapshot, busesSnapshot, allBookedSeatsSnapshot] = await Promise.all([
         getDocs(collection(db, "routes")),
         getDocs(collection(db, "agencies")),
+        getDocs(collection(db, "buses")),
         getDocs(collectionGroup(db, "bookedSeats")) // Use a collection group query
     ]);
 
     const routesMap = new Map(routesSnapshot.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() } as Route]));
     const operatorsMap = new Map(operatorsSnapshot.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() } as Operator]));
+    const busesMap = new Map(busesSnapshot.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() } as Bus]));
     
     // Group booked seats by their parent schedule ID
     const bookedSeatsBySchedule = new Map<string, string[]>();
@@ -165,14 +164,15 @@ export async function getSchedulesWithDetails(): Promise<ScheduleWithDetails[]> 
     const schedulesWithDetails = schedules.map(schedule => {
         const route = routesMap.get(schedule.routeId);
         const operator = operatorsMap.get(schedule.operatorId);
+        const bus = busesMap.get(schedule.busId);
         const bookedSeats = bookedSeatsBySchedule.get(schedule.id) || [];
 
-        if (!route || !operator) {
-            console.warn(`Missing route or operator for schedule ${schedule.id}`);
+        if (!route || !operator || !bus) {
+            console.warn(`Missing route, operator, or bus for schedule ${schedule.id}`);
             return null; 
         }
 
-        return { ...schedule, route, operator, bookedSeats };
+        return { ...schedule, route, operator, bus, bookedSeats };
     }).filter((s): s is ScheduleWithDetails => s !== null);
 
     return schedulesWithDetails;

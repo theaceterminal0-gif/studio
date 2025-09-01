@@ -18,31 +18,39 @@ export type Operator = {
 };
 
 export type Bus = {
+  id: string;
   numberPlate: string;
   photoUrl: string;
+  interiorPhotoUrl?: string;
   driverName: string;
+  totalSeats: number;
+};
+
+export type Stop = {
+  name: string;
+  time: string;
+  price: number;
 };
 
 export type Schedule = {
   id:string;
   routeId: string;
   operatorId: string;
-  bus: Bus;
+  busId: string;
   departure: string;
   arrival: string;
   duration: string;
-  price: number;
+  price: number; // Price for the full route
   amenities: Amenity[];
   seatLayout: SeatLayout;
-  // bookedSeats is no longer a part of the main schedule document for scalability.
-  // It will be fetched from a sub-collection.
+  stops?: Stop[];
 };
 
-// This is a helper type for displaying schedule info with populated data
-export type ScheduleWithDetails = Omit<Schedule, 'operatorId' | 'routeId'> & {
+export type ScheduleWithDetails = Omit<Schedule, 'operatorId' | 'routeId' | 'busId'> & {
   operator: Operator;
   route: Route;
-  bookedSeats?: string[]; // bookedSeats is added here for client-side use
+  bus: Bus;
+  bookedSeats?: string[]; 
 }
 
 export type Route = {
@@ -65,7 +73,7 @@ export type BookingDetails = {
 
 export type Booking = {
   id: string;
-  userId: string | null; // Can be null for guest bookings
+  userId: string | null;
   passenger: string;
   routeId: string;
   scheduleId: string;

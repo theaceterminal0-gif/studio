@@ -33,10 +33,16 @@ export default function Home({ searchParams }: { searchParams: { from?: string, 
     const allSchedules = await getSchedulesWithDetails();
     
     const filteredSchedules = allSchedules.filter((schedule) => {
-      const fromMatch = from ? schedule.route.from === from : true;
-      const toMatch = to ? schedule.route.to === to : true;
-      const dateMatch = date ? true : true; // Date matching logic can be improved
-      return fromMatch && toMatch && dateMatch;
+      // Direct route match
+      const directMatch = schedule.route.from === from && schedule.route.to === to;
+
+      // Intermediate stops match
+      const stops = schedule.stops ?? [];
+      const fromIndex = stops.findIndex(stop => stop.name === from);
+      const toIndex = stops.findIndex(stop => stop.name === to);
+      const intermediateMatch = fromIndex !== -1 && toIndex !== -1 && fromIndex < toIndex;
+
+      return directMatch || intermediateMatch;
     });
 
     setSearchResults(filteredSchedules);

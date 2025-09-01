@@ -1,7 +1,7 @@
 
 "use client";
 
-import { Home, Settings, Package, Users, Bus, Route as RouteIcon, BarChart, Ticket, Building, Search } from "lucide-react";
+import { Home, Settings, Package, Users, Bus, Route as RouteIcon, BarChart, Ticket, Building, Search, CalendarClock } from "lucide-react";
 import {
   Sidebar,
   SidebarProvider,
@@ -72,6 +72,13 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
                 <Link href="/admin/routes">
                     <SidebarMenuButton isActive={isActive("/admin/routes")}>
                     <RouteIcon /> Routes
+                    </SidebarMenuButton>
+                </Link>
+                </SidebarMenuItem>
+                 <SidebarMenuItem>
+                <Link href="/admin/schedules">
+                    <SidebarMenuButton isActive={isActive("/admin/schedules")}>
+                    <CalendarClock /> Schedules
                     </SidebarMenuButton>
                 </Link>
                 </SidebarMenuItem>
