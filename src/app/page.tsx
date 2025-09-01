@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import { SearchForm, type SearchData } from "@/components/search-form";
 import { BusCard } from "@/components/bus-card";
 import { getSchedulesWithDetails } from "@/services/schedules";
