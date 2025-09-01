@@ -33,7 +33,7 @@ import { useToast } from "@/hooks/use-toast";
 import { getSchedulesWithDetails, deleteSchedule, addSchedule, updateSchedule } from "@/services/schedules";
 import { getRoutes } from "@/services/routes";
 import { getAgencies } from "@/services/agencies";
-import { defaultSeatLayout } from "@/lib/mock-data";
+import { standardBusLayout } from "@/lib/mock-data";
 
 
 const SeatLayoutView = ({ layout }: { layout: Schedule['seatLayout']}) => {
@@ -167,7 +167,7 @@ export default function BusesPage() {
               price: Number(price),
               duration: '8 hours', // placeholder
               amenities: ['AC', 'WiFi'], // placeholder
-              seatLayout: defaultSeatLayout,
+              seatLayout: standardBusLayout,
               bus: {
                   numberPlate,
                   driverName,
