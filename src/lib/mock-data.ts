@@ -33,6 +33,20 @@ export const allRoutes: Omit<Route, 'id'>[] = [
     // Regional Hub Connections
     { from: "Pokhara (पोखरा)", to: "Butwal (बुटवल)", distance: 105 },
     { from: "Biratnagar (विराटनगर)", to: "Dharan (धरान)", distance: 42 },
+
+    // Karnali Highway Routes
+    { from: "Kathmandu (काठमाडौं)", to: "Surkhet (सुर्खेत)", distance: 600 },
+    { from: "Surkhet (सुर्खेत)", to: "Kathmandu (काठमाडौं)", distance: 600 },
+    { from: "Nepalgunj (नेपालगन्ज)", to: "Surkhet (सुर्खेत)", distance: 110 },
+    { from: "Surkhet (सुर्खेत)", to: "Nepalgunj (नेपालगन्ज)", distance: 110 },
+    { from: "Surkhet (सुर्खेत)", to: "Dailekh (दैलेख)", distance: 65 },
+    { from: "Dailekh (दैलेख)", to: "Surkhet (सुर्खेत)", distance: 65 },
+    { from: "Surkhet (सुर्खेत)", to: "Kalikot (कालिकोट)", distance: 175 },
+    { from: "Kalikot (कालिकोट)", to: "Surkhet (सुर्खेत)", distance: 175 },
+    { from: "Surkhet (सुर्खेत)", to: "Jumla (जुम्ला)", distance: 230 },
+    { from: "Jumla (जुम्ला)", to: "Surkhet (सुर्खेत)", distance: 230 },
+    { from: "Kalikot (कालिकोट)", to: "Jumla (जुम्ला)", distance: 55 },
+    { from: "Jumla (जुम्ला)", to: "Kalikot (कालिकोट)", distance: 55 },
 ];
 
 
@@ -47,6 +61,7 @@ export const allOperators: Omit<Operator, 'id'>[] = [
   { name: "Mechi-Mahakali Yatayat", phone: "9849000009", email: "mm@express.com"},
   { name: "Himalayan Drifters", phone: "9851000010", email: "himalayan@drifters.com"},
   { name: "Trishuli Riverside Travel", phone: "9851000011", email: "info@trishuli.com" },
+  { name: "Karnali River Adventures", phone: "9858000012", email: "info@karnali.com" }
 ];
 
 export const defaultSeatLayout: SeatLayout = {
