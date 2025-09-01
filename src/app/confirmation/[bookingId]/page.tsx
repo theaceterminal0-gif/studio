@@ -202,9 +202,7 @@ export default function ConfirmationPage() {
                     </Link>
                 </Button>
                 <h1 className="text-xl font-bold">Boarding Pass</h1>
-                <div className="w-10 h-10 rounded-full bg-gray-600 relative overflow-hidden">
-                     <Image src="https://i.pravatar.cc/150" alt="User" fill style={{objectFit: "cover"}} data-ai-hint="profile picture" />
-                </div>
+                <div className="w-10"></div>
             </div>
 
             <TicketShape 
