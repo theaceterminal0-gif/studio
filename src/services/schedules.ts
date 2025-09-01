@@ -108,6 +108,8 @@ async function seedSchedules() {
                     duration: `${durationHours} hours`,
                     amenities: amenities,
                     seatLayout: standardBusLayout,
+                    womenOnlySeats: ['3', '4'],
+                    unavailableSeats: ['15', '16'],
                 };
                 batch.set(doc(collection(db, "schedules")), schedule);
             }

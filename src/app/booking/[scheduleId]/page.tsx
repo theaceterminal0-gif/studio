@@ -8,7 +8,7 @@ import { SeatMap } from "@/components/seat-map";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
-import { getDoc, doc, collection, getDocs } from "firebase/firestore";
+import { getDoc, doc, collection, getDocs, query, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import type { Schedule, Route } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -92,6 +92,11 @@ export default function BookingPage() {
     notFound();
   }
 
+  const allUnavailableSeats = [
+    ...(schedule.bookedSeats || []),
+    ...(schedule.unavailableSeats || [])
+  ];
+
   return (
     <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
         <div className="container mx-auto px-4 py-8">
@@ -106,7 +111,12 @@ export default function BookingPage() {
             </div>
             <Card className="shadow-lg">
             <CardContent className="p-4">
-                <SeatMap schedule={schedule} bookedSeats={schedule.bookedSeats || []} onProceed={handleProceed} />
+                <SeatMap 
+                  schedule={schedule} 
+                  bookedSeats={allUnavailableSeats} 
+                  womenOnlySeats={schedule.womenOnlySeats || []}
+                  onProceed={handleProceed} 
+                />
             </CardContent>
             </Card>
         </div>

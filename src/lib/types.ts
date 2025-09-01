@@ -44,6 +44,8 @@ export type Schedule = {
   amenities: Amenity[];
   seatLayout: SeatLayout;
   stops?: Stop[];
+  unavailableSeats?: string[];
+  womenOnlySeats?: string[];
 };
 
 export type ScheduleWithDetails = Omit<Schedule, 'operatorId' | 'routeId' | 'busId'> & {

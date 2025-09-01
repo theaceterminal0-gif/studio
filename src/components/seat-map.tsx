@@ -1,9 +1,8 @@
 
 "use client";
 
-import React, from "react";
+import React from "react";
 import { useRouter } from "next/navigation";
-import { User } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import type { Schedule } from "@/lib/types";
@@ -37,12 +36,21 @@ const SeatIcon = ({ className }: { className?: string }) => (
 )
 
 
-export function SeatMap({ schedule, bookedSeats, onProceed }: { schedule: Schedule, bookedSeats: string[], onProceed: (seats: string[]) => void }) {
+export function SeatMap({ schedule, bookedSeats, womenOnlySeats, onProceed }: { 
+  schedule: Schedule, 
+  bookedSeats: string[], 
+  womenOnlySeats: string[], 
+  onProceed: (seats: string[]) => void 
+}) {
   const [selectedSeats, setSelectedSeats] = React.useState<string[]>([]);
   const { toast } = useToast();
 
   const handleSeatClick = (seatId: string) => {
     if (bookedSeats.includes(seatId)) return;
+
+    if (womenOnlySeats.includes(seatId)) {
+        // Handle women-only seat logic if needed in the future
+    }
 
     setSelectedSeats((prev) => {
       if (prev.includes(seatId)) {
@@ -67,15 +75,17 @@ export function SeatMap({ schedule, bookedSeats, onProceed }: { schedule: Schedu
   let seatCounter = 0;
   const seatGrid = Object.values(schedule.seatLayout.layout).map((row, rowIndex) => {
     return row.map((seatType, colIndex) => {
+      const key = `${rowIndex}-${colIndex}`;
       if (seatType === "seat") {
         seatCounter++;
         const seatId = seatCounter.toString();
         const isSelected = selectedSeats.includes(seatId);
         const isBooked = bookedSeats.includes(seatId);
+        const isForWomen = womenOnlySeats.includes(seatId);
 
         return (
           <button
-            key={`${rowIndex}-${colIndex}`}
+            key={key}
             onClick={() => handleSeatClick(seatId)}
             className={cn(
               "flex flex-col items-center justify-center rounded-md text-xs transition-colors p-1 relative",
@@ -86,17 +96,18 @@ export function SeatMap({ schedule, bookedSeats, onProceed }: { schedule: Schedu
             disabled={isBooked}
           >
             <SeatIcon className={cn(
-                isBooked ? "border-muted-foreground/50" : "border-muted-foreground",
-                isSelected && "border-primary border-4"
+                isBooked ? "bg-muted-foreground/50 border-muted-foreground/50" : "border-muted-foreground",
+                isSelected && "border-primary border-4",
+                isForWomen && !isBooked && "border-pink-500 border-2"
             )} />
             <span className="mt-1">{seatId}</span>
           </button>
         );
       }
-      if (seatType === "driver" && colIndex === schedule.seatLayout.cols - 1) {
+      if (seatType === "driver") {
         return (
           <div
-            key={`${rowIndex}-${colIndex}`}
+            key={key}
             className="flex aspect-square items-center justify-center col-span-1"
           >
             <SteeringWheelIcon />
@@ -105,12 +116,12 @@ export function SeatMap({ schedule, bookedSeats, onProceed }: { schedule: Schedu
       }
       if (seatType === 'door') {
         return (
-            <div key={`${rowIndex}-${colIndex}`} className="flex items-center justify-center text-sm font-medium text-muted-foreground -rotate-90">
+            <div key={key} className="flex items-center justify-center text-sm font-medium text-muted-foreground -rotate-90">
                 DOOR
             </div>
         )
       }
-      return <div key={`${rowIndex}-${colIndex}`} />;
+      return <div key={key} />;
     });
   });
 
@@ -118,7 +129,7 @@ export function SeatMap({ schedule, bookedSeats, onProceed }: { schedule: Schedu
 
   return (
     <div>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-2 mb-4 text-sm">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-2 mb-4 text-sm">
             <div className="flex items-center gap-2">
                 <SeatIcon className="border-muted-foreground" />
                 <span>Available</span>
@@ -128,12 +139,16 @@ export function SeatMap({ schedule, bookedSeats, onProceed }: { schedule: Schedu
                 <span>Selected</span>
             </div>
              <div className="flex items-center gap-2">
-                <SeatIcon className="border-muted-foreground/50" />
+                <SeatIcon className="bg-muted-foreground/50" />
                 <span>Booked</span>
+            </div>
+            <div className="flex items-center gap-2">
+                <SeatIcon className="border-pink-500 border-2"/>
+                <span>For Women</span>
             </div>
         </div>
 
-        <div className="relative p-4 border-2 border-muted-foreground rounded-t-xl rounded-b-md">
+        <div className="relative p-4 border-2 border-muted rounded-t-xl rounded-b-md">
              <div
               className="grid gap-2"
               style={{
