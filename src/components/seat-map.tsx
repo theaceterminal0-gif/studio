@@ -59,6 +59,14 @@ export function SeatMap({ schedule, bookedSeats, womenOnlySeats, onProceed }: {
       if (prev.includes(seatId)) {
         return prev.filter((s) => s !== seatId);
       }
+      if (prev.length >= 3) {
+        toast({
+          title: "Maximum Seats Selected",
+          description: "You can select up to 3 seats per booking.",
+          variant: "destructive",
+        });
+        return prev;
+      }
       return [...prev, seatId];
     });
   };
@@ -74,6 +82,11 @@ export function SeatMap({ schedule, bookedSeats, womenOnlySeats, onProceed }: {
     }
     onProceed(selectedSeats);
   };
+
+  // Add a check to prevent rendering if seatLayout is not yet available
+  if (!seatLayout) {
+    return <div className="text-center text-muted-foreground">Loading seat layout...</div>;
+  }
 
   let seatCounter = 0;
   const seatGrid = seatLayout.layout.map((row) => {
@@ -182,6 +195,7 @@ export function SeatMap({ schedule, bookedSeats, womenOnlySeats, onProceed }: {
         <Button
             onClick={handleProceedToPayment}
             className="w-full mt-4 h-12"
+            disabled={selectedSeats.length === 0}
         >
             Proceed to Book
         </Button>
