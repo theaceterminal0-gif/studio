@@ -10,6 +10,7 @@ import {
   query,
   orderBy,
   writeBatch,
+  where
 } from "firebase/firestore";
 import type { Booking, Route, Schedule, Operator, BookingWithDetails, ScheduleWithDetails, Bus } from "@/lib/types";
 
@@ -29,17 +30,28 @@ export async function getBookings(): Promise<Booking[]> {
 
 export async function getBookingsWithDetails(): Promise<BookingWithDetails[]> {
     const bookings = await getBookings();
+    if (bookings.length === 0) return [];
     
-    // Optimized data fetching by creating lookup maps
-    const [routesSnapshot, schedulesSnapshot, agenciesSnapshot, busesSnapshot] = await Promise.all([
-        getDocs(collection(db, "routes")),
-        getDocs(collection(db, "schedules")),
-        getDocs(collection(db, "agencies")),
-        getDocs(collection(db, "buses"))
+    // Create maps for efficient lookups
+    const routeIds = [...new Set(bookings.map(b => b.routeId))];
+    const scheduleIds = [...new Set(bookings.map(b => b.scheduleId))];
+
+    const [routesSnapshot, schedulesSnapshot] = await Promise.all([
+        getDocs(query(collection(db, "routes"), where('__name__', 'in', routeIds))),
+        getDocs(query(collection(db, "schedules"), where('__name__', 'in', scheduleIds))),
     ]);
 
     const routesMap = new Map(routesSnapshot.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() } as Route]));
     const schedulesMap = new Map(schedulesSnapshot.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() } as Schedule]));
+    
+    const operatorIds = [...new Set(Array.from(schedulesMap.values()).map(s => s.operatorId))];
+    const busIds = [...new Set(Array.from(schedulesMap.values()).map(s => s.busId))];
+
+    const [agenciesSnapshot, busesSnapshot] = await Promise.all([
+        getDocs(query(collection(db, "agencies"), where('__name__', 'in', operatorIds))),
+        getDocs(query(collection(db, "buses"), where('__name__', 'in', busIds))),
+    ]);
+
     const agenciesMap = new Map(agenciesSnapshot.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() } as Operator]));
     const busesMap = new Map(busesSnapshot.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() } as Bus]));
 
@@ -61,5 +73,3 @@ export async function getBookingsWithDetails(): Promise<BookingWithDetails[]> {
 
     return bookingsWithDetails;
 }
-
-    

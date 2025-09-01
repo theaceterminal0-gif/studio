@@ -15,6 +15,8 @@ import {
   SheetDescription,
 } from "@/components/ui/sheet";
 import { MainHeader } from "@/components/layout/main-header";
+import { collection, getDocs, query, where } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 
 export default function Home({ searchParams }: { searchParams: { from?: string, to?: string, date?: string }}) {
   const [routes, setRoutes] = useState<Route[]>([]);
@@ -30,20 +32,21 @@ export default function Home({ searchParams }: { searchParams: { from?: string, 
     if (!from || !to || !date) return;
     setIsSearching(true);
     
+    // Find the route ID for the selected from/to combination
+    const routesQuery = query(collection(db, "routes"), where("from", "==", from), where("to", "==", to));
+    const routesSnapshot = await getDocs(routesQuery);
+
+    if (routesSnapshot.empty) {
+      setSearchResults([]);
+      setIsSearching(false);
+      setIsResultsOpen(true);
+      return;
+    }
+    const routeId = routesSnapshot.docs[0].id;
+    
     const allSchedules = await getSchedulesWithDetails();
     
-    const filteredSchedules = allSchedules.filter((schedule) => {
-      // Direct route match
-      const directMatch = schedule.route.from === from && schedule.route.to === to;
-
-      // Intermediate stops match
-      const stops = schedule.stops ?? [];
-      const fromIndex = stops.findIndex(stop => stop.name === from);
-      const toIndex = stops.findIndex(stop => stop.name === to);
-      const intermediateMatch = fromIndex !== -1 && toIndex !== -1 && fromIndex < toIndex;
-
-      return directMatch || intermediateMatch;
-    });
+    const filteredSchedules = allSchedules.filter((schedule) => schedule.routeId === routeId);
 
     setSearchResults(filteredSchedules);
     setIsSearching(false);

@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { ArrowLeft, Ticket } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import type { BookingWithDetails } from '@/lib/types';
+import type { BookingWithDetails, Route, Schedule } from '@/lib/types';
 import { useAuth } from '@/components/auth-provider';
 import { getDocs, collection, query, where, doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -17,28 +17,31 @@ async function fetchUserBookings(userId: string): Promise<BookingWithDetails[]> 
     const q = query(bookingsRef, where("userId", "==", userId), where("status", "==", "Confirmed"));
     const querySnapshot = await getDocs(q);
 
-    const bookings: BookingWithDetails[] = await Promise.all(querySnapshot.docs.map(async (bookingDoc) => {
-        const bookingData = bookingDoc.data();
+    if (querySnapshot.empty) {
+        return [];
+    }
 
-        let route, schedule;
-        if (bookingData.routeId) {
-            const routeSnap = await getDoc(doc(db, 'routes', bookingData.routeId));
-            if(routeSnap.exists()) route = { id: routeSnap.id, ...routeSnap.data() };
-        }
-        if (bookingData.scheduleId) {
-             const scheduleSnap = await getDoc(doc(db, 'schedules', bookingData.scheduleId));
-            if(scheduleSnap.exists()) schedule = { id: scheduleSnap.id, ...scheduleSnap.data() };
-        }
+    const bookingsData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as BookingWithDetails));
+    
+    const scheduleIds = [...new Set(bookingsData.map(b => b.scheduleId))];
+    const routeIds = [...new Set(bookingsData.map(b => b.routeId))];
 
-        return {
-            ...bookingData,
-            id: bookingDoc.id,
-            route,
-            schedule,
-        } as BookingWithDetails;
-    }));
+    // Fetch all required documents in parallel
+    const [schedulesSnapshot, routesSnapshot] = await Promise.all([
+        scheduleIds.length > 0 ? getDocs(query(collection(db, 'schedules'), where('__name__', 'in', scheduleIds))) : Promise.resolve({ docs: [] }),
+        routeIds.length > 0 ? getDocs(query(collection(db, 'routes'), where('__name__', 'in', routeIds))) : Promise.resolve({ docs: [] })
+    ]);
 
-    return bookings;
+    const schedulesMap = new Map(schedulesSnapshot.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() } as Schedule]));
+    const routesMap = new Map(routesSnapshot.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() } as Route]));
+
+    const populatedBookings = bookingsData.map(booking => ({
+        ...booking,
+        schedule: schedulesMap.get(booking.scheduleId),
+        route: routesMap.get(booking.routeId),
+    })).filter(b => b.schedule && b.route);
+
+    return populatedBookings as BookingWithDetails[];
 }
 
 
@@ -77,7 +80,7 @@ export default function MyBookingsPage() {
              <div className="container mx-auto px-4 py-8 text-center">
                  <p className="text-muted-foreground">Please log in to view your bookings.</p>
                  <Button asChild className="mt-4">
-                    <Link href="/login">Login</Link>
+                    <Link href="/login?redirect=/my-bookings">Login</Link>
                  </Button>
              </div>
         )
