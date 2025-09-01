@@ -11,7 +11,7 @@ import {
   orderBy,
   writeBatch,
 } from "firebase/firestore";
-import type { Booking, Route, Schedule, Operator, BookingWithDetails, ScheduleWithDetails } from "@/lib/types";
+import type { Booking, Route, Schedule, Operator, BookingWithDetails, ScheduleWithDetails, Bus } from "@/lib/types";
 
 // Note: Seeding bookings is not ideal as they should be created dynamically.
 // The old seeding function is removed to prevent errors.
@@ -31,15 +31,17 @@ export async function getBookingsWithDetails(): Promise<BookingWithDetails[]> {
     const bookings = await getBookings();
     
     // Optimized data fetching by creating lookup maps
-    const [routesSnapshot, schedulesSnapshot, agenciesSnapshot] = await Promise.all([
+    const [routesSnapshot, schedulesSnapshot, agenciesSnapshot, busesSnapshot] = await Promise.all([
         getDocs(collection(db, "routes")),
         getDocs(collection(db, "schedules")),
-        getDocs(collection(db, "agencies"))
+        getDocs(collection(db, "agencies")),
+        getDocs(collection(db, "buses"))
     ]);
 
     const routesMap = new Map(routesSnapshot.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() } as Route]));
     const schedulesMap = new Map(schedulesSnapshot.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() } as Schedule]));
     const agenciesMap = new Map(agenciesSnapshot.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() } as Operator]));
+    const busesMap = new Map(busesSnapshot.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() } as Bus]));
 
     const bookingsWithDetails = bookings.map(booking => {
         const scheduleData = schedulesMap.get(booking.scheduleId);
@@ -48,8 +50,9 @@ export async function getBookingsWithDetails(): Promise<BookingWithDetails[]> {
         let scheduleWithDetails: ScheduleWithDetails | undefined;
         if (scheduleData && routeData) {
             const operator = agenciesMap.get(scheduleData.operatorId);
-            if (operator) {
-                 scheduleWithDetails = { ...scheduleData, route: routeData, operator };
+            const bus = busesMap.get(scheduleData.busId);
+            if (operator && bus) {
+                 scheduleWithDetails = { ...scheduleData, route: routeData, operator, bus };
             }
         }
         
