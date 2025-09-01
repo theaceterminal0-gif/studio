@@ -30,15 +30,16 @@ export async function getBookings(): Promise<Booking[]> {
 export async function getBookingsWithDetails(): Promise<BookingWithDetails[]> {
     const bookings = await getBookings();
     
-    // Optimized data fetching
-    const routeDocs = await getDocs(collection(db, "routes"));
-    const routesMap = new Map(routeDocs.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() } as Route]));
+    // Optimized data fetching by creating lookup maps
+    const [routesSnapshot, schedulesSnapshot, agenciesSnapshot] = await Promise.all([
+        getDocs(collection(db, "routes")),
+        getDocs(collection(db, "schedules")),
+        getDocs(collection(db, "agencies"))
+    ]);
 
-    const scheduleDocs = await getDocs(collection(db, "schedules"));
-    const schedulesMap = new Map(scheduleDocs.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() } as Schedule]));
-    
-    const agencyDocs = await getDocs(collection(db, "agencies"));
-    const agenciesMap = new Map(agencyDocs.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() } as Operator]));
+    const routesMap = new Map(routesSnapshot.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() } as Route]));
+    const schedulesMap = new Map(schedulesSnapshot.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() } as Schedule]));
+    const agenciesMap = new Map(agenciesSnapshot.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() } as Operator]));
 
     const bookingsWithDetails = bookings.map(booking => {
         const scheduleData = schedulesMap.get(booking.scheduleId);
@@ -53,7 +54,7 @@ export async function getBookingsWithDetails(): Promise<BookingWithDetails[]> {
         }
         
         return { ...booking, route: routeData, schedule: scheduleWithDetails };
-    });
+    }).filter((b): b is BookingWithDetails => !!b.route && !!b.schedule);
 
     return bookingsWithDetails;
 }

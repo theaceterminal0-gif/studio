@@ -38,6 +38,9 @@ import { defaultSeatLayout } from "@/lib/mock-data";
 
 const SeatLayoutView = ({ layout }: { layout: Schedule['seatLayout']}) => {
     let seatCounter = 0;
+    if (!layout) {
+        return <div>No layout available.</div>;
+    }
     const gridLayout = Object.values(layout.layout);
     
     return (
