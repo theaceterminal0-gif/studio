@@ -8,7 +8,13 @@ import { getSchedulesWithDetails } from "@/services/schedules";
 import { getRoutes } from "@/services/routes";
 import type { ScheduleWithDetails, Route } from "@/lib/types";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from "@/components/ui/sheet";
 import { TicketPercent, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { MainHeader } from "@/components/layout/main-header";
@@ -84,15 +90,15 @@ export default function Home({ searchParams }: { searchParams: { from?: string, 
         </div>
       </div>
 
-       <Dialog open={isResultsOpen} onOpenChange={setIsResultsOpen}>
-        <DialogContent className="sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Available Buses</DialogTitle>
-            <DialogDescription>
+       <Sheet open={isResultsOpen} onOpenChange={setIsResultsOpen}>
+        <SheetContent side="bottom" className="h-[70vh] rounded-t-2xl">
+          <SheetHeader>
+            <SheetTitle>Available Buses</SheetTitle>
+            <SheetDescription>
               Select a bus to proceed with your booking.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="max-h-[70vh] overflow-y-auto p-1">
+            </SheetDescription>
+          </SheetHeader>
+          <div className="max-h-[calc(70vh-4rem)] overflow-y-auto p-1 mt-4">
              {searchResults.length > 0 ? (
                 <div className="grid gap-4">
                   {searchResults.map((schedule) => (
@@ -106,8 +112,8 @@ export default function Home({ searchParams }: { searchParams: { from?: string, 
                 </p>
               )}
           </div>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </main>
   );
 }
