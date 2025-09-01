@@ -3,7 +3,7 @@
 
 import { redirect } from "next/navigation";
 import { automateBookingRequestMessaging } from "@/ai/flows/automated-booking-request-messaging";
-import { getDoc, doc, runTransaction, collection } from "firebase/firestore";
+import { getDoc, doc, runTransaction, collection, getDocs, query, where, writeBatch } from "firebase/firestore";
 import { db } from "./firebase";
 import type { Schedule, Route } from "./types";
 import { revalidatePath } from "next/cache";
@@ -33,15 +33,24 @@ export async function createBookingRequest(formData: FormData) {
         }
 
         const scheduleData = scheduleDoc.data() as Schedule;
+        
+        // --- Scalability Improvement: Check for conflicts in the bookedSeats sub-collection ---
+        const bookedSeatsRef = collection(db, "schedules", scheduleId, "bookedSeats");
+        const q = query(bookedSeatsRef, where("seatId", "in", preferredSeats));
+        const existingBookingsSnapshot = await getDocs(q); // Use getDocs, not transaction.get for queries
 
-        // Check if any of the preferred seats are already booked
-        const alreadyBooked = preferredSeats.some(seat => scheduleData.bookedSeats?.includes(seat));
-        if (alreadyBooked) {
-            throw "One or more of the selected seats have just been booked. Please choose different seats.";
+        if (!existingBookingsSnapshot.empty) {
+            const bookedSeatIds = existingBookingsSnapshot.docs.map(d => d.data().seatId).join(', ');
+            throw `Seats ${bookedSeatIds} have just been booked. Please choose different seats.`;
         }
-
-        const newBookedSeats = [...(scheduleData.bookedSeats || []), ...preferredSeats];
-        transaction.update(scheduleRef, { bookedSeats: newBookedSeats });
+        
+        // Add each seat to the bookedSeats sub-collection
+        const batch = writeBatch(db); // Use a batch for sub-collection writes
+        preferredSeats.forEach(seatId => {
+            const seatRef = doc(bookedSeatsRef);
+            batch.set(seatRef, { seatId, bookingId, timestamp: new Date() });
+        });
+        await batch.commit();
         
         const routeDoc = await getDoc(doc(db, "routes", scheduleData.routeId));
         if (!routeDoc.exists()) {
@@ -49,11 +58,11 @@ export async function createBookingRequest(formData: FormData) {
         }
         const route = { id: routeDoc.id, ...routeDoc.data() } as Route;
 
-        // Create booking document
+        // Create main booking document
         const bookingRef = doc(db, "bookings", bookingId);
         const newBooking = {
             id: bookingId,
-            userId: userId || null, // Store null if it's a guest
+            userId: userId || null,
             passenger: passengerName,
             routeId: scheduleData.routeId,
             scheduleId: scheduleId,
@@ -61,7 +70,7 @@ export async function createBookingRequest(formData: FormData) {
             status: "Confirmed",
             date: date,
         };
-        transaction.set(bookingRef, newBooking);
+        transaction.set(bookingRef, newBooking); // Use transaction for the main booking doc
 
         // Optional: Trigger AI message flow
         try {
@@ -82,8 +91,6 @@ export async function createBookingRequest(formData: FormData) {
     });
   } catch (e) {
     console.error("Booking transaction failed: ", e);
-    // Here you would redirect to an error page or show a toast message
-    // For now, we'll re-throw the error
     throw new Error(e as string);
   }
 

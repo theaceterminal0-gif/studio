@@ -34,13 +34,15 @@ export type Schedule = {
   price: number;
   amenities: Amenity[];
   seatLayout: SeatLayout;
-  bookedSeats?: string[];
+  // bookedSeats is no longer a part of the main schedule document for scalability.
+  // It will be fetched from a sub-collection.
 };
 
 // This is a helper type for displaying schedule info with populated data
 export type ScheduleWithDetails = Omit<Schedule, 'operatorId' | 'routeId'> & {
   operator: Operator;
   route: Route;
+  bookedSeats?: string[]; // bookedSeats is added here for client-side use
 }
 
 export type Route = {

@@ -13,6 +13,7 @@ import {
   orderBy,
   writeBatch,
   getDoc,
+  collectionGroup,
 } from "firebase/firestore";
 import type { Schedule, ScheduleWithDetails, Route, Operator, Amenity } from "@/lib/types";
 import { defaultSeatLayout, premiumSeatLayout } from "@/lib/mock-data";
@@ -139,22 +140,39 @@ export async function getSchedules(): Promise<Schedule[]> {
 export async function getSchedulesWithDetails(): Promise<ScheduleWithDetails[]> {
     const schedules = await getSchedules();
 
-    const routesSnapshot = await getDocs(collection(db, "routes"));
-    const routesMap = new Map(routesSnapshot.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() } as Route]));
+    // Fetch all related data in parallel for efficiency
+    const [routesSnapshot, operatorsSnapshot, allBookedSeatsSnapshot] = await Promise.all([
+        getDocs(collection(db, "routes")),
+        getDocs(collection(db, "agencies")),
+        getDocs(collectionGroup(db, "bookedSeats")) // Use a collection group query
+    ]);
 
-    const operatorsSnapshot = await getDocs(collection(db, "agencies"));
+    const routesMap = new Map(routesSnapshot.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() } as Route]));
     const operatorsMap = new Map(operatorsSnapshot.docs.map(doc => [doc.id, { id: doc.id, ...doc.data() } as Operator]));
+    
+    // Group booked seats by their parent schedule ID
+    const bookedSeatsBySchedule = new Map<string, string[]>();
+    allBookedSeatsSnapshot.forEach(doc => {
+        const scheduleId = doc.ref.parent.parent?.id;
+        if (scheduleId) {
+            if (!bookedSeatsBySchedule.has(scheduleId)) {
+                bookedSeatsBySchedule.set(scheduleId, []);
+            }
+            bookedSeatsBySchedule.get(scheduleId)!.push(doc.data().seatId);
+        }
+    });
 
     const schedulesWithDetails = schedules.map(schedule => {
         const route = routesMap.get(schedule.routeId);
         const operator = operatorsMap.get(schedule.operatorId);
+        const bookedSeats = bookedSeatsBySchedule.get(schedule.id) || [];
 
         if (!route || !operator) {
             console.warn(`Missing route or operator for schedule ${schedule.id}`);
             return null; 
         }
 
-        return { ...schedule, route, operator };
+        return { ...schedule, route, operator, bookedSeats };
     }).filter((s): s is ScheduleWithDetails => s !== null);
 
     return schedulesWithDetails;
@@ -176,5 +194,3 @@ export async function deleteSchedule(id: string): Promise<void> {
     const scheduleDoc = doc(db, "schedules", id);
     await deleteDoc(scheduleDoc);
 }
-
-    

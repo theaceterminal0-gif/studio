@@ -32,12 +32,10 @@ const SteeringWheelIcon = () => (
   </svg>
 );
 
-export function SeatMap({ schedule }: { schedule: Schedule }) {
+export function SeatMap({ schedule, bookedSeats }: { schedule: Schedule, bookedSeats: string[] }) {
   const [selectedSeats, setSelectedSeats] = useState<string[]>([]);
   const router = useRouter();
   const { toast } = useToast();
-
-  const bookedSeats = schedule.bookedSeats || [];
 
   const handleSeatClick = (seatId: string) => {
     if (bookedSeats.includes(seatId)) return;
