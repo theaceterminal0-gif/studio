@@ -8,9 +8,10 @@ import { Badge } from "@/components/ui/badge";
 
 type BusCardProps = {
   schedule: ScheduleWithDetails;
+  onBookNow?: () => void;
 };
 
-export function BusCard({ schedule }: BusCardProps) {
+export function BusCard({ schedule, onBookNow }: BusCardProps) {
   const route = schedule.route;
 
   return (
@@ -52,7 +53,7 @@ export function BusCard({ schedule }: BusCardProps) {
               Rs. {schedule.price.toLocaleString()}
             </span>
             </div>
-            <Button asChild size="sm">
+            <Button asChild size="sm" onClick={onBookNow}>
               <Link href={`/booking/${schedule.id}`}>Book Now</Link>
             </Button>
           </div>

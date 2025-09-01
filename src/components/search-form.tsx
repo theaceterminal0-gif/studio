@@ -4,7 +4,7 @@
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { format } from "date-fns";
-import { Calendar as CalendarIcon, ArrowRightLeft } from "lucide-react";
+import { Calendar as CalendarIcon, ArrowRightLeft, Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -18,8 +18,19 @@ import { Card, CardContent } from "@/components/ui/card";
 import type { Route } from "@/lib/types";
 import { Combobox } from "@/components/ui/combobox";
 
-export function SearchForm({ routes }: { routes: Route[]}) {
-  const router = useRouter();
+export type SearchData = {
+    from?: string;
+    to?: string;
+    date?: Date;
+}
+
+type SearchFormProps = {
+    routes: Route[];
+    onSearch: (data: SearchData) => void;
+    isSearching: boolean;
+}
+
+export function SearchForm({ routes, onSearch, isSearching }: SearchFormProps) {
   const searchParams = useSearchParams();
 
   const [from, setFrom] = React.useState<string | undefined>(searchParams.get('from') || routes[0]?.from);
@@ -34,13 +45,7 @@ export function SearchForm({ routes }: { routes: Route[]}) {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!from || !to || !date) return;
-
-    const params = new URLSearchParams();
-    params.set("from", from);
-    params.set("to", to);
-    params.set("date", format(date, "yyyy-MM-dd"));
-    router.push(`/?${params.toString()}`);
+    onSearch({ from, to, date });
   };
 
   const handleSwap = () => {
@@ -48,6 +53,13 @@ export function SearchForm({ routes }: { routes: Route[]}) {
     setFrom(to);
     setTo(temp);
   };
+  
+  React.useEffect(() => {
+    if (routes.length > 0 && !from && !to) {
+        setFrom(routes[0].from);
+        setTo(routes[0].to);
+    }
+  }, [routes, from, to]);
 
   return (
     <Card className="shadow-lg">
@@ -110,13 +122,14 @@ export function SearchForm({ routes }: { routes: Route[]}) {
               </PopoverContent>
             </Popover>
              <div className="flex gap-1">
-                <Button variant="outline" className="flex-1 bg-card border-0 text-muted-foreground" onClick={() => setDate(new Date())}>Today</Button>
-                <Button variant="outline" className="flex-1 bg-card border-0 text-muted-foreground" onClick={() => setDate(new Date(new Date().setDate(new Date().getDate() + 1)))}>Tomorrow</Button>
+                <Button variant="outline" className="flex-1 bg-card border-0 text-muted-foreground" type="button" onClick={() => setDate(new Date())}>Today</Button>
+                <Button variant="outline" className="flex-1 bg-card border-0 text-muted-foreground" type="button" onClick={() => setDate(new Date(new Date().setDate(new Date().getDate() + 1)))}>Tomorrow</Button>
             </div>
           </div>
           
-          <Button type="submit" className="w-full h-12 text-lg">
-            Search
+          <Button type="submit" className="w-full h-12 text-lg" disabled={isSearching || !from || !to}>
+            {isSearching && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {isSearching ? 'Searching...' : 'Search'}
           </Button>
         </form>
       </CardContent>
