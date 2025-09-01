@@ -1,4 +1,5 @@
 
+
 "use server";
 
 import { db } from "@/lib/firebase";
@@ -16,7 +17,7 @@ import {
   collectionGroup,
 } from "firebase/firestore";
 import type { Schedule, ScheduleWithDetails, Route, Operator, Amenity, Bus } from "@/lib/types";
-import { standardBusLayout } from "@/lib/mock-data";
+import { defaultSeatLayout } from "@/lib/mock-data";
 
 // --- Pricing Logic ---
 
@@ -71,7 +72,7 @@ async function seedSchedules() {
         const seasonalFactor = getSeasonalPricingFactor();
         
         routes.forEach((route, index) => {
-            // Create 2-3 schedules for each route
+            // Create 1-2 schedules for each route
             for (let i = 0; i < (route.distance > 200 ? 2 : 1) ; i++) {
                 const operator = agencies[(index + i) % agencies.length];
                 const bus = buses[(index + i) % buses.length];
@@ -107,7 +108,6 @@ async function seedSchedules() {
                     price: finalPrice,
                     duration: `${durationHours} hours`,
                     amenities: amenities,
-                    seatLayout: standardBusLayout,
                     womenOnlySeats: ['3', '4'],
                     unavailableSeats: ['15', '16'],
                 };
@@ -182,10 +182,10 @@ export async function getSchedulesWithDetails(): Promise<ScheduleWithDetails[]> 
 
 
 export async function addSchedule(schedule: Omit<Schedule, "id">): Promise<Schedule> {
-  const newScheduleData = { ...schedule, seatLayout: standardBusLayout };
   const schedulesCol = collection(db, "schedules");
-  const docRef = await addDoc(schedulesCol, newScheduleData);
-  return { id: docRef.id, ...newScheduleData };
+  const docRef = await addDoc(schedulesCol, schedule);
+  const newSchedule = (await getDoc(docRef)).data() as Schedule;
+  return { id: docRef.id, ...newSchedule };
 }
 
 export async function updateSchedule(id: string, schedule: Partial<Omit<Schedule, "id">>): Promise<void> {

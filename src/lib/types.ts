@@ -1,13 +1,13 @@
 
+
 export type Amenity = "AC" | "WiFi" | "Water Bottle" | "Charging Port" | "Luggage" | "Fan" | "Blankets";
+
+export type SeatLayoutCell = "seat" | "aisle" | "empty" | "driver" | "door";
 
 export type SeatLayout = {
   rows: number;
   cols: number;
-  gapCol: number;
-  gapRow: number;
-  doorPos: number; // row index for door
-  layout: { [key: number]: ("seat" | "aisle" | "empty" | "driver" | "door")[] };
+  layout: SeatLayoutCell[][]; // 2D array representing the grid
 };
 
 export type Operator = {
@@ -24,6 +24,7 @@ export type Bus = {
   interiorPhotoUrl?: string;
   driverName: string;
   totalSeats: number;
+  seatLayout: SeatLayout;
 };
 
 export type Stop = {
@@ -42,7 +43,6 @@ export type Schedule = {
   duration: string;
   price: number; // Price for the full route
   amenities: Amenity[];
-  seatLayout: SeatLayout;
   stops?: Stop[];
   unavailableSeats?: string[];
   womenOnlySeats?: string[];

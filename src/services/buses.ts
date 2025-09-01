@@ -1,4 +1,5 @@
 
+
 "use server";
 
 import { db } from "@/lib/firebase";
@@ -15,19 +16,29 @@ import {
 } from "firebase/firestore";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import type { Bus } from "@/lib/types";
+import { defaultSeatLayout } from "@/lib/mock-data";
 
-// Note: In a real-world application, you might want to add more robust seeding logic,
-// for now, we will add buses manually via the admin UI.
 
 async function seedBuses() {
     const busesCol = collection(db, "buses");
     const snapshot = await getDocs(busesCol);
     if (snapshot.empty) {
-        console.log("No buses found, please add some via the admin panel.");
-        // Example of how you might seed buses if you had mock data
+        console.log("No buses found, seeding some initial buses...");
         const mockBuses: Omit<Bus, 'id'>[] = [
-            { numberPlate: 'BA 1 PA 1234', driverName: 'Ram Bahadur', totalSeats: 30, photoUrl: 'https://picsum.photos/seed/bus1/600/400' },
-            { numberPlate: 'GA 2 KHA 5678', driverName: 'Sita Kumari', totalSeats: 40, photoUrl: 'https://picsum.photos/seed/bus2/600/400' },
+            { 
+              numberPlate: 'BA 1 PA 1234', 
+              driverName: 'Ram Bahadur', 
+              totalSeats: 30, 
+              photoUrl: 'https://picsum.photos/seed/bus1/600/400',
+              seatLayout: defaultSeatLayout,
+            },
+            { 
+              numberPlate: 'GA 2 KHA 5678', 
+              driverName: 'Sita Kumari', 
+              totalSeats: 40, 
+              photoUrl: 'https://picsum.photos/seed/bus2/600/400',
+              seatLayout: defaultSeatLayout,
+            },
         ];
         const batch = writeBatch(db);
         mockBuses.forEach(bus => {

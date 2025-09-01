@@ -1,4 +1,5 @@
 
+
 import type { Route, SeatLayout, Operator, Amenity } from "@/lib/types";
 
 // NOTE: This data is used to seed the Firestore database.
@@ -64,24 +65,17 @@ export const allOperators: Omit<Operator, 'id'>[] = [
   { name: "Karnali River Adventures", phone: "9858000012", email: "info@karnali.com" }
 ];
 
-export const standardBusLayout: SeatLayout = {
+export const defaultSeatLayout: SeatLayout = {
   rows: 8,
   cols: 5,
-  gapCol: 2,
-  gapRow: 0,
-  doorPos: 0, // row index for door
-  layout: {
-    0: ["door", "door", "aisle", "empty", "driver"],
-    1: ["seat", "seat", "aisle", "seat", "seat"],
-    2: ["seat", "seat", "aisle", "seat", "seat"],
-    3: ["seat", "seat", "aisle", "seat", "seat"],
-    4: ["seat", "seat", "aisle", "seat", "seat"],
-    5: ["seat", "seat", "aisle", "seat", "seat"],
-    6: ["seat", "seat", "aisle", "seat", "seat"],
-    7: ["seat", "seat", "aisle", "seat", "seat"],
-  },
+  layout: [
+    ["empty", "empty", "empty", "door", "driver"],
+    ["seat", "seat", "aisle", "seat", "seat"],
+    ["seat", "seat", "aisle", "seat", "seat"],
+    ["seat", "seat", "aisle", "seat", "seat"],
+    ["seat", "seat", "aisle", "seat", "seat"],
+    ["seat", 'seat', "aisle", "seat", "seat"],
+    ["seat", "seat", "aisle", "seat", "seat"],
+    ["seat", "seat", "seat", "seat", "seat"],
+  ]
 };
-
-export const defaultSeatLayout: SeatLayout = standardBusLayout;
-export const premiumSeatLayout: SeatLayout = standardBusLayout;
-    

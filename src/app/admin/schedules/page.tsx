@@ -1,9 +1,10 @@
 
+
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
-import { PlusCircle, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { PlusCircle, MoreHorizontal, Pencil, Trash2, Armchair } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -34,7 +35,6 @@ import { getSchedulesWithDetails, deleteSchedule, addSchedule, updateSchedule } 
 import { getRoutes } from "@/services/routes";
 import { getAgencies } from "@/services/agencies";
 import { getBuses } from "@/services/buses";
-import { standardBusLayout } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 
 
@@ -47,18 +47,18 @@ const SteeringWheelIcon = () => (
 );
 
 
-const SeatLayoutEditor = ({ layout, womenOnlySeats, setWomenOnlySeats, unavailableSeats, setUnavailableSeats }: {
-  layout: Schedule['seatLayout'],
+const SeatLayoutEditor = ({ bus, womenOnlySeats, setWomenOnlySeats, unavailableSeats, setUnavailableSeats }: {
+  bus: Bus,
   womenOnlySeats: string[],
   setWomenOnlySeats: (seats: string[]) => void,
   unavailableSeats: string[],
   setUnavailableSeats: (seats: string[]) => void,
 }) => {
     let seatCounter = 0;
-    if (!layout) {
-        return <div>No layout available.</div>;
+    if (!bus.seatLayout) {
+        return <div>No layout available for this bus.</div>;
     }
-    const gridLayout = Object.values(layout.layout);
+    const layout = bus.seatLayout;
     
     const handleSeatClick = (seatId: string) => {
         const isWoman = womenOnlySeats.includes(seatId);
@@ -82,7 +82,7 @@ const SeatLayoutEditor = ({ layout, womenOnlySeats, setWomenOnlySeats, unavailab
                 gridTemplateColumns: `repeat(${layout.cols}, minmax(0, 1fr))`,
               }}
             >
-                {gridLayout.flat().map((seatType, index) => {
+                {layout.layout.flat().map((seatType, index) => {
                     if (seatType === 'seat') {
                         seatCounter++;
                         const seatId = seatCounter.toString();
@@ -237,7 +237,6 @@ export default function SchedulesPage() {
               ...scheduleData,
               duration: '8 hours', // placeholder
               amenities: ['AC', 'WiFi'], // placeholder
-              seatLayout: standardBusLayout,
           };
           await addSchedule(newSchedule);
           toast({ title: "Success", description: "Schedule created successfully." });
@@ -278,15 +277,12 @@ export default function SchedulesPage() {
       );
   })
 
-  const totalSeats = selectedSchedule?.seatLayout ? Object.values(selectedSchedule.seatLayout.layout).flat().filter(s => s === 'seat').length : 0;
+  const totalSeats = selectedSchedule?.bus.totalSeats || 0;
   
   const selectedBusForForm = useMemo(() => {
-    if (isFormOpen && currentSchedule?.busId) {
-      return allBuses.find(b => b.id === currentSchedule.busId)
-    }
-    const busIdFromForm = (isFormOpen && (document.querySelector('[name="busId"]') as HTMLSelectElement)?.value) || allBuses[0]?.id;
-    return allBuses.find(b => b.id === busIdFromForm);
-  }, [isFormOpen, currentSchedule, allBuses]);
+    const busId = currentSchedule?.busId || allBuses[0]?.id;
+    return allBuses.find(b => b.id === busId);
+  }, [currentSchedule, allBuses]);
 
 
   return (
@@ -422,13 +418,14 @@ export default function SchedulesPage() {
                 <div className="space-y-4">
                     <div>
                         <Label>Seat Status ({totalSeats} Seats)</Label>
-                         <SeatLayoutEditor 
-                            layout={selectedSchedule.seatLayout}
-                            womenOnlySeats={selectedSchedule.womenOnlySeats || []}
-                            setWomenOnlySeats={() => {}}
-                            unavailableSeats={[...selectedSchedule.bookedSeats || [], ...selectedSchedule.unavailableSeats || []]}
-                            setUnavailableSeats={() => {}}
-                         />
+                        <div className="border rounded-lg p-4 bg-muted/50 mt-2">
+                            <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${selectedSchedule.bus.seatLayout.cols}, minmax(0, 1fr))`}}>
+                                {selectedSchedule.bus.seatLayout.layout.flat().map((cell, idx) => {
+                                    if(cell === 'seat') return <Armchair key={idx} className="w-6 h-6 text-muted-foreground" />;
+                                    return <div key={idx} />;
+                                })}
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -531,13 +528,15 @@ export default function SchedulesPage() {
 
                 <div className="space-y-4">
                     <Label>Seat Configuration</Label>
-                    <SeatLayoutEditor
-                        layout={standardBusLayout}
-                        womenOnlySeats={womenOnlySeats}
-                        setWomenOnlySeats={setWomenOnlySeats}
-                        unavailableSeats={unavailableSeats}
-                        setUnavailableSeats={setUnavailableSeats}
-                    />
+                    {selectedBusForForm ? (
+                        <SeatLayoutEditor
+                            bus={selectedBusForForm}
+                            womenOnlySeats={womenOnlySeats}
+                            setWomenOnlySeats={setWomenOnlySeats}
+                            unavailableSeats={unavailableSeats}
+                            setUnavailableSeats={setUnavailableSeats}
+                        />
+                    ) : <div className="text-muted-foreground">Select a bus to configure seats.</div>}
                 </div>
 
                 <DialogFooter className="mt-4 pt-4 border-t col-span-2">

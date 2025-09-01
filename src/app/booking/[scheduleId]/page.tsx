@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -10,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { getDoc, doc, collection, getDocs, query, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import type { Schedule, Route } from "@/lib/types";
+import type { Schedule, Route, Bus, ScheduleWithDetails } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/components/auth-provider";
 import { createBookingRequest } from "@/lib/actions";
@@ -27,7 +28,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
-type EnrichedSchedule = Schedule & {
+type EnrichedSchedule = ScheduleWithDetails & {
     bookedSeats?: string[];
 }
 
@@ -35,7 +36,6 @@ export default function BookingPage() {
   const params = useParams<{ scheduleId: string }>();
   const { user } = useAuth();
   const [schedule, setSchedule] = useState<EnrichedSchedule | null>(null);
-  const [route, setRoute] = useState<Route | null>(null);
   const [loading, setLoading] = useState(true);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedSeats, setSelectedSeats] = useState<string[]>([]);
@@ -53,14 +53,25 @@ export default function BookingPage() {
         ]);
         
         if (scheduleSnap.exists()) {
-          const scheduleData = { id: scheduleSnap.id, ...scheduleSnap.data() } as EnrichedSchedule;
-          scheduleData.bookedSeats = bookedSeatsSnap.docs.map(d => d.data().seatId);
-          setSchedule(scheduleData);
+          const scheduleData = { id: scheduleSnap.id, ...scheduleSnap.data() } as Schedule;
+          
+          const [routeSnap, operatorSnap, busSnap] = await Promise.all([
+            getDoc(doc(db, "routes", scheduleData.routeId)),
+            getDoc(doc(db, "agencies", scheduleData.operatorId)),
+            getDoc(doc(db, "buses", scheduleData.busId))
+          ]);
 
-          const routeDocRef = doc(db, "routes", scheduleData.routeId);
-          const routeSnap = await getDoc(routeDocRef);
-          if (routeSnap.exists()) {
-            setRoute({ id: routeSnap.id, ...routeSnap.data() } as Route);
+          if (routeSnap.exists() && operatorSnap.exists() && busSnap.exists()) {
+             const enrichedSchedule: EnrichedSchedule = {
+               ...scheduleData,
+               route: { id: routeSnap.id, ...routeSnap.data() } as Route,
+               operator: { id: operatorSnap.id, ...operatorSnap.data() },
+               bus: { id: busSnap.id, ...busSnap.data() } as Bus,
+               bookedSeats: bookedSeatsSnap.docs.map(d => d.data().seatId),
+             };
+             setSchedule(enrichedSchedule);
+          } else {
+            notFound();
           }
 
         } else {

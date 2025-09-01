@@ -1,9 +1,10 @@
 
+
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
-import { PlusCircle, MoreHorizontal, Pencil, Trash2, Upload } from "lucide-react";
+import { PlusCircle, MoreHorizontal, Pencil, Trash2, Armchair, DoorOpen, CarFront } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -22,14 +23,79 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { Bus } from "@/lib/types";
+import type { Bus, SeatLayout, SeatLayoutCell } from "@/lib/types";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { useSearch } from "@/hooks/use-search";
 import { useToast } from "@/hooks/use-toast";
 import { getBuses, addBus, updateBus, deleteBus, uploadImage } from "@/services/buses";
-import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import { defaultSeatLayout } from "@/lib/mock-data";
+import { Separator } from "@/components/ui/separator";
+
+const cellTypes: SeatLayoutCell[] = ["seat", "aisle", "door", "driver", "empty"];
+
+const SteeringWheelIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6 text-muted-foreground"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="2" /><path d="M12 14v7" /><path d="m10 12-6.5 5.5" /><path d="m14 12 6.5 5.5" /></svg>
+);
+
+const BusLayoutEditor = ({ seatLayout, setSeatLayout }: { seatLayout: SeatLayout, setSeatLayout: (layout: SeatLayout) => void }) => {
+  const handleCellClick = (rowIndex: number, colIndex: number) => {
+    const newLayout = { ...seatLayout };
+    const currentType = newLayout.layout[rowIndex][colIndex];
+    const nextTypeIndex = (cellTypes.indexOf(currentType) + 1) % cellTypes.length;
+    newLayout.layout[rowIndex][colIndex] = cellTypes[nextTypeIndex];
+    setSeatLayout(newLayout);
+  };
+  
+  const handleDimensionChange = (dim: 'rows' | 'cols', value: number) => {
+    const newRows = dim === 'rows' ? value : seatLayout.rows;
+    const newCols = dim === 'cols' ? value : seatLayout.cols;
+    const newLayoutGrid: SeatLayoutCell[][] = Array.from({ length: newRows }, (_, r) =>
+        Array.from({ length: newCols }, (_, c) => {
+            return seatLayout.layout[r]?.[c] || 'empty';
+        })
+    );
+    setSeatLayout({ rows: newRows, cols: newCols, layout: newLayoutGrid });
+  }
+
+  return (
+     <div className="space-y-4 rounded-lg border p-4">
+        <div className="grid grid-cols-2 gap-4">
+            <div>
+                <Label>Rows</Label>
+                <Input type="number" value={seatLayout.rows} onChange={e => handleDimensionChange('rows', parseInt(e.target.value))} min={1} max={20}/>
+            </div>
+             <div>
+                <Label>Columns</Label>
+                <Input type="number" value={seatLayout.cols} onChange={e => handleDimensionChange('cols', parseInt(e.target.value))} min={2} max={10}/>
+            </div>
+        </div>
+        <p className="text-sm text-muted-foreground">Click on a cell below to change its type (Seat, Aisle, Door, etc.)</p>
+        <div className="bg-muted/50 p-2 rounded-md overflow-auto">
+             <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${seatLayout.cols}, minmax(0, 1fr))`}}>
+                {seatLayout.layout.map((row, rowIndex) => (
+                    row.map((cell, colIndex) => (
+                        <button 
+                            key={`${rowIndex}-${colIndex}`} 
+                            type="button" 
+                            onClick={() => handleCellClick(rowIndex, colIndex)}
+                            className="flex h-10 w-10 items-center justify-center rounded-md border-2 border-dashed"
+                        >
+                            {cell === 'seat' && <Armchair className="h-5 w-5" />}
+                            {cell === 'driver' && <SteeringWheelIcon />}
+                            {cell === 'door' && <DoorOpen className="h-5 w-5 text-destructive" />}
+                            {cell === 'aisle' && <div className="h-full w-2 bg-gray-300 rounded-full" />}
+                        </button>
+                    ))
+                ))}
+            </div>
+        </div>
+     </div>
+  );
+};
+
 
 export default function BusesPage() {
   const [buses, setBuses] = useState<Bus[]>([]);
@@ -41,6 +107,7 @@ export default function BusesPage() {
   const [exteriorImageFile, setExteriorImageFile] = useState<File | null>(null);
   const [interiorImageFile, setInteriorImageFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [seatLayout, setSeatLayout] = useState<SeatLayout>(defaultSeatLayout);
 
   const { searchQuery } = useSearch();
   const { toast } = useToast();
@@ -64,6 +131,7 @@ export default function BusesPage() {
   
   const openFormDialog = (bus: Bus | null) => {
       setCurrentBus(bus);
+      setSeatLayout(bus?.seatLayout || defaultSeatLayout)
       setExteriorImageFile(null);
       setInteriorImageFile(null);
       setIsFormOpen(true);
@@ -87,10 +155,9 @@ export default function BusesPage() {
     const formData = new FormData(e.currentTarget);
     const numberPlate = formData.get('numberPlate') as string;
     const driverName = formData.get('driverName') as string;
-    const totalSeats = formData.get('totalSeats') as string;
-
-    if (!numberPlate || !driverName || !totalSeats) {
-      toast({ title: "Validation Error", description: "All fields are required.", variant: "destructive" });
+    
+    if (!numberPlate || !driverName) {
+      toast({ title: "Validation Error", description: "Number plate and driver name are required.", variant: "destructive" });
       setIsUploading(false);
       return;
     }
@@ -113,12 +180,15 @@ export default function BusesPage() {
     }
 
     try {
+      const totalSeats = seatLayout.layout.flat().filter(cell => cell === 'seat').length;
+      
       const busData: Omit<Bus, 'id'> = {
         numberPlate,
         driverName,
-        totalSeats: Number(totalSeats),
+        totalSeats,
         photoUrl: exteriorPhotoUrl,
         interiorPhotoUrl: interiorPhotoUrl,
+        seatLayout,
       };
 
       if (currentBus && currentBus.id) {
@@ -206,40 +276,42 @@ export default function BusesPage() {
       </div>
        
        <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="sm:max-w-4xl">
             <DialogHeader>
                 <DialogTitle>{currentBus?.id ? "Edit Bus" : "Add New Bus"}</DialogTitle>
                 <DialogDescription>
-                    {currentBus?.id ? "Update bus details." : "Create a new bus for your fleet."}
+                    {currentBus?.id ? "Update bus details and layout." : "Create a new bus for your fleet with a custom layout."}
                 </DialogDescription>
             </DialogHeader>
-            <form onSubmit={handleSaveBus} className="space-y-4">
-                <div>
-                    <Label htmlFor="numberPlate">Number Plate</Label>
-                    <Input id="numberPlate" name="numberPlate" defaultValue={currentBus?.numberPlate || ''} required />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
+            <form onSubmit={handleSaveBus} className="grid md:grid-cols-2 gap-8 max-h-[80vh] overflow-y-auto p-1">
+                <div className="space-y-4">
+                    <h3 className="font-semibold text-lg">Bus Details</h3>
+                    <div>
+                        <Label htmlFor="numberPlate">Number Plate</Label>
+                        <Input id="numberPlate" name="numberPlate" defaultValue={currentBus?.numberPlate || ''} required />
+                    </div>
                     <div>
                         <Label htmlFor="driverName">Driver's Name</Label>
                         <Input id="driverName" name="driverName" defaultValue={currentBus?.driverName || ''} required />
                     </div>
-                    <div>
-                        <Label htmlFor="totalSeats">Total Seats</Label>
-                        <Input id="totalSeats" name="totalSeats" type="number" defaultValue={currentBus?.totalSeats || ''} required />
+                    <div className="space-y-2">
+                        <Label>Exterior Photo</Label>
+                        <Input type="file" onChange={(e) => setExteriorImageFile(e.target.files ? e.target.files[0] : null)} accept="image/*" />
+                        {currentBus?.photoUrl && !exteriorImageFile && <Image src={currentBus.photoUrl} alt="Exterior preview" width={100} height={75} className="rounded-md object-cover mt-2"/>}
+                    </div>
+                    <div className="space-y-2">
+                        <Label>Interior Photo</Label>
+                        <Input type="file" onChange={(e) => setInteriorImageFile(e.target.files ? e.target.files[0] : null)} accept="image/*" />
+                        {currentBus?.interiorPhotoUrl && !interiorImageFile && <Image src={currentBus.interiorPhotoUrl} alt="Interior preview" width={100} height={75} className="rounded-md object-cover mt-2"/>}
                     </div>
                 </div>
-                <div className="space-y-2">
-                  <Label>Exterior Photo</Label>
-                  <Input type="file" onChange={(e) => setExteriorImageFile(e.target.files ? e.target.files[0] : null)} accept="image/*" />
-                  {currentBus?.photoUrl && !exteriorImageFile && <Image src={currentBus.photoUrl} alt="Exterior preview" width={100} height={75} className="rounded-md object-cover mt-2"/>}
-                </div>
-                 <div className="space-y-2">
-                  <Label>Interior Photo</Label>
-                  <Input type="file" onChange={(e) => setInteriorImageFile(e.target.files ? e.target.files[0] : null)} accept="image/*" />
-                  {currentBus?.interiorPhotoUrl && !interiorImageFile && <Image src={currentBus.interiorPhotoUrl} alt="Interior preview" width={100} height={75} className="rounded-md object-cover mt-2"/>}
+
+                <div className="space-y-4">
+                    <h3 className="font-semibold text-lg">Seat Layout</h3>
+                    <BusLayoutEditor seatLayout={seatLayout} setSeatLayout={setSeatLayout} />
                 </div>
                 
-                <DialogFooter className="pt-4 border-t">
+                <DialogFooter className="pt-4 border-t col-span-full">
                     <DialogClose asChild>
                         <Button type="button" variant="outline">Cancel</Button>
                     </DialogClose>
@@ -253,5 +325,3 @@ export default function BusesPage() {
     </>
   );
 }
-
-    

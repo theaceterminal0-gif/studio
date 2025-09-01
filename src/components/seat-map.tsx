@@ -1,11 +1,12 @@
 
+
 "use client";
 
 import React from "react";
 import { useRouter } from "next/navigation";
 
 import { cn } from "@/lib/utils";
-import type { Schedule } from "@/lib/types";
+import type { Schedule, ScheduleWithDetails } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Separator } from "./ui/separator";
@@ -37,13 +38,15 @@ const SeatIcon = ({ className }: { className?: string }) => (
 
 
 export function SeatMap({ schedule, bookedSeats, womenOnlySeats, onProceed }: { 
-  schedule: Schedule, 
+  schedule: ScheduleWithDetails, 
   bookedSeats: string[], 
   womenOnlySeats: string[], 
   onProceed: (seats: string[]) => void 
 }) {
   const [selectedSeats, setSelectedSeats] = React.useState<string[]>([]);
   const { toast } = useToast();
+
+  const seatLayout = schedule.bus.seatLayout;
 
   const handleSeatClick = (seatId: string) => {
     if (bookedSeats.includes(seatId)) return;
@@ -73,9 +76,9 @@ export function SeatMap({ schedule, bookedSeats, womenOnlySeats, onProceed }: {
   };
 
   let seatCounter = 0;
-  const seatGrid = Object.values(schedule.seatLayout.layout).map((row, rowIndex) => {
+  const seatGrid = seatLayout.layout.map((row) => {
     return row.map((seatType, colIndex) => {
-      const key = `${rowIndex}-${colIndex}`;
+      const key = `${seatCounter}-${colIndex}`;
       if (seatType === "seat") {
         seatCounter++;
         const seatId = seatCounter.toString();
@@ -152,7 +155,7 @@ export function SeatMap({ schedule, bookedSeats, womenOnlySeats, onProceed }: {
              <div
               className="grid gap-2"
               style={{
-                gridTemplateColumns: `repeat(${schedule.seatLayout.cols}, minmax(0, 1fr))`,
+                gridTemplateColumns: `repeat(${seatLayout.cols}, minmax(0, 1fr))`,
               }}
             >
               {seatGrid}
