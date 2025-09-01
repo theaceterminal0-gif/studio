@@ -8,7 +8,7 @@ import Image from 'next/image';
 import { ArrowLeft, Download, Ticket } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { ScheduleWithDetails, Route } from '@/lib/types';
+import { ScheduleWithDetails, Route, Bus } from '@/lib/types';
 import { getDoc, doc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -153,10 +153,14 @@ export default function ConfirmationPage() {
           const operatorDocRef = doc(db, 'agencies', scheduleData.operatorId);
           const operatorSnap = await getDoc(operatorDocRef);
 
-          if (routeSnap.exists() && operatorSnap.exists()) {
+          const busDocRef = doc(db, 'buses', scheduleData.busId);
+          const busSnap = await getDoc(busDocRef);
+
+          if (routeSnap.exists() && operatorSnap.exists() && busSnap.exists()) {
             setRoute({ id: routeSnap.id, ...routeSnap.data() } as Route);
             scheduleData.route = { id: routeSnap.id, ...routeSnap.data() } as Route;
             scheduleData.operator = { id: operatorSnap.id, ...operatorSnap.data() };
+            scheduleData.bus = { id: busSnap.id, ...busSnap.data() } as Bus;
             setSchedule(scheduleData);
           }
         } else {
