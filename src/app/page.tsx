@@ -61,19 +61,6 @@ export default function Home({ searchParams }: { searchParams: { from?: string, 
       <div className="bg-background rounded-t-3xl -mt-4">
         <div className="container mx-auto px-4 py-8">
           <div className="mt-2 space-y-6">
-              <Card className="bg-accent/20 border-accent">
-                <CardHeader className="flex flex-row items-center gap-4">
-                  <TicketPercent className="h-8 w-8 text-accent" />
-                  <div>
-                    <CardTitle className="text-accent">
-                      Exclusive Offer!
-                    </CardTitle>
-                    <p className="text-sm">
-                      Get 10% off on your next booking.
-                    </p>
-                  </div>
-                </CardHeader>
-              </Card>
               <div className="relative h-48 w-full rounded-lg overflow-hidden">
                 <Image
                   src="https://picsum.photos/800/400"
