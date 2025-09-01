@@ -1,9 +1,9 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, from "react";
 import { useRouter } from "next/navigation";
-import { User, Star } from "lucide-react";
+import { User } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import type { Schedule } from "@/lib/types";
@@ -38,7 +38,7 @@ const SeatIcon = ({ className }: { className?: string }) => (
 
 
 export function SeatMap({ schedule, bookedSeats, onProceed }: { schedule: Schedule, bookedSeats: string[], onProceed: (seats: string[]) => void }) {
-  const [selectedSeats, setSelectedSeats] = useState<string[]>([]);
+  const [selectedSeats, setSelectedSeats] = React.useState<string[]>([]);
   const { toast } = useToast();
 
   const handleSeatClick = (seatId: string) => {
@@ -72,7 +72,6 @@ export function SeatMap({ schedule, bookedSeats, onProceed }: { schedule: Schedu
         const seatId = seatCounter.toString();
         const isSelected = selectedSeats.includes(seatId);
         const isBooked = bookedSeats.includes(seatId);
-        const isWindow = colIndex === 0 || colIndex === schedule.seatLayout.cols - 1;
 
         return (
           <button
@@ -86,7 +85,6 @@ export function SeatMap({ schedule, bookedSeats, onProceed }: { schedule: Schedu
             )}
             disabled={isBooked}
           >
-            {isWindow && !isBooked && <Star className="w-3 h-3 absolute top-0 right-0 text-yellow-400 fill-yellow-400" />}
             <SeatIcon className={cn(
                 isBooked ? "border-muted-foreground/50" : "border-muted-foreground",
                 isSelected && "border-primary border-4"
@@ -132,10 +130,6 @@ export function SeatMap({ schedule, bookedSeats, onProceed }: { schedule: Schedu
              <div className="flex items-center gap-2">
                 <SeatIcon className="border-muted-foreground/50" />
                 <span>Booked</span>
-            </div>
-            <div className="flex items-center gap-2">
-                <Star className="w-5 h-5 text-yellow-400 fill-yellow-400"/>
-                <span>Window Seat</span>
             </div>
         </div>
 
