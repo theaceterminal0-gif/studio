@@ -3,7 +3,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Armchair, Star, User } from "lucide-react";
+import { User, Star } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import type { Schedule } from "@/lib/types";
@@ -31,6 +31,11 @@ const SteeringWheelIcon = () => (
     <path d="m14 12 6.5 5.5" />
   </svg>
 );
+
+const SeatIcon = ({ className }: { className?: string }) => (
+    <div className={cn("w-6 h-8 border-2 rounded-md", className)}></div>
+)
+
 
 export function SeatMap({ schedule, bookedSeats, onProceed }: { schedule: Schedule, bookedSeats: string[], onProceed: (seats: string[]) => void }) {
   const [selectedSeats, setSelectedSeats] = useState<string[]>([]);
@@ -76,20 +81,21 @@ export function SeatMap({ schedule, bookedSeats, onProceed }: { schedule: Schedu
             className={cn(
               "flex flex-col items-center justify-center rounded-md text-xs transition-colors p-1 relative",
               isBooked
-                ? "text-muted-foreground/50 bg-secondary/30 cursor-not-allowed"
+                ? "cursor-not-allowed"
                 : "hover:bg-muted",
-              isSelected && "bg-primary text-primary-foreground",
-              !isSelected && !isBooked && "bg-green-100"
             )}
             disabled={isBooked}
           >
             {isWindow && !isBooked && <Star className="w-3 h-3 absolute top-0 right-0 text-yellow-400 fill-yellow-400" />}
-            <Armchair className="w-6 h-6" />
+            <SeatIcon className={cn(
+                isBooked ? "border-muted-foreground/50" : "border-muted-foreground",
+                isSelected && "border-primary border-4"
+            )} />
             <span className="mt-1">{seatId}</span>
           </button>
         );
       }
-      if (seatType === "driver" && colIndex === 0) {
+      if (seatType === "driver" && colIndex === schedule.seatLayout.cols - 1) {
         return (
           <div
             key={`${rowIndex}-${colIndex}`}
@@ -116,15 +122,15 @@ export function SeatMap({ schedule, bookedSeats, onProceed }: { schedule: Schedu
     <div>
         <div className="grid grid-cols-2 gap-x-4 gap-y-2 mb-4 text-sm">
             <div className="flex items-center gap-2">
-                <div className="h-5 w-5 rounded-md border flex items-center justify-center bg-green-100 text-green-600"><Armchair className="w-4 h-4"/></div>
+                <SeatIcon className="border-muted-foreground" />
                 <span>Available</span>
             </div>
             <div className="flex items-center gap-2">
-                <div className="h-5 w-5 rounded-md bg-primary flex items-center justify-center"><User className="w-4 h-4 text-primary-foreground"/></div>
+                <SeatIcon className="border-primary border-4"/>
                 <span>Selected</span>
             </div>
              <div className="flex items-center gap-2">
-                <div className="h-5 w-5 rounded-md bg-secondary/30 flex items-center justify-center"><Armchair className="w-4 h-4 text-muted-foreground/50"/></div>
+                <SeatIcon className="border-muted-foreground/50" />
                 <span>Booked</span>
             </div>
             <div className="flex items-center gap-2">

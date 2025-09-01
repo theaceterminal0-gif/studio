@@ -71,7 +71,7 @@ export const standardBusLayout: SeatLayout = {
   gapRow: 0,
   doorPos: 0, // row index for door
   layout: {
-    0: ["driver", "empty", "aisle", "door", "door"],
+    0: ["door", "door", "aisle", "empty", "driver"],
     1: ["seat", "seat", "aisle", "seat", "seat"],
     2: ["seat", "seat", "aisle", "seat", "seat"],
     3: ["seat", "seat", "aisle", "seat", "seat"],
