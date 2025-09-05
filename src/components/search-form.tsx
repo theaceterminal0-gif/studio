@@ -22,6 +22,7 @@ export type SearchData = {
     from?: string;
     to?: string;
     date?: Date;
+    mode?: 'choose' | 'quick';
 }
 
 type SearchFormProps = {
@@ -43,11 +44,6 @@ export function SearchForm({ routes, onSearch, isSearching }: SearchFormProps) {
 
   const locationOptions = uniqueLocations.map(location => ({ value: location, label: location }));
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSearch({ from, to, date });
-  };
-
   const handleSwap = () => {
     const temp = from;
     setFrom(to);
@@ -61,11 +57,12 @@ export function SearchForm({ routes, onSearch, isSearching }: SearchFormProps) {
     }
   }, [routes, from, to]);
 
+  const areOptionsSelected = from && to && date;
+
   return (
     <Card className="shadow-lg">
       <CardContent className="p-4">
-        <form
-          onSubmit={handleSearch}
+        <div
           className="grid grid-cols-1 gap-4"
         >
           <div className="relative">
@@ -127,11 +124,24 @@ export function SearchForm({ routes, onSearch, isSearching }: SearchFormProps) {
             </div>
           </div>
           
-          <Button type="submit" className="w-full h-12 text-lg" disabled={isSearching || !from || !to}>
-            {isSearching && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {isSearching ? 'Searching...' : 'Search'}
-          </Button>
-        </form>
+          <div className="grid grid-cols-2 gap-2">
+            <Button 
+                onClick={() => onSearch({ from, to, date, mode: 'choose' })} 
+                className="w-full h-12 text-lg" 
+                variant="secondary"
+                disabled={isSearching || !areOptionsSelected}>
+                {isSearching && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Choose My Seat
+            </Button>
+            <Button 
+                onClick={() => onSearch({ from, to, date, mode: 'quick' })} 
+                className="w-full h-12 text-lg" 
+                disabled={isSearching || !areOptionsSelected}>
+                {isSearching && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Quick Booking
+            </Button>
+        </div>
+        </div>
       </CardContent>
     </Card>
   );

@@ -23,14 +23,16 @@ export default function Home({ searchParams }: { searchParams: { from?: string, 
   const [searchResults, setSearchResults] = useState<ScheduleWithDetails[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [isResultsOpen, setIsResultsOpen] = useState(false);
+  const [bookingMode, setBookingMode] = useState<'choose' | 'quick'>('choose');
 
   React.useEffect(() => {
     getRoutes().then(setRoutes);
   }, []);
 
-  const handleSearch = async ({ from, to, date }: SearchData) => {
-    if (!from || !to || !date) return;
+  const handleSearch = async ({ from, to, date, mode }: SearchData) => {
+    if (!from || !to || !date || !mode) return;
     setIsSearching(true);
+    setBookingMode(mode);
     
     // Find the route ID for the selected from/to combination
     const routesQuery = query(collection(db, "routes"), where("from", "==", from), where("to", "==", to));
@@ -68,7 +70,10 @@ export default function Home({ searchParams }: { searchParams: { from?: string, 
           <SheetHeader>
             <SheetTitle>Available Buses</SheetTitle>
             <SheetDescription>
-              Select a bus to proceed with your booking.
+              {bookingMode === 'choose' 
+                ? "Select a bus to proceed with your booking."
+                : "Select buses to send a quick booking request."
+              }
             </SheetDescription>
           </SheetHeader>
           <div className="max-h-[calc(70vh-4rem)] overflow-y-auto p-1 mt-4">
