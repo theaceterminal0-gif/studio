@@ -54,7 +54,7 @@ export default function Home({ searchParams }: { searchParams: { from?: string, 
   };
 
   return (
-    <main className="bg-primary flex-grow">
+    <main className="bg-primary flex-grow pb-20 md:pb-0">
       <div className="container mx-auto px-4 pt-4 pb-8">
         <MainHeader />
         <h1 className="text-2xl md:text-3xl font-bold text-primary-foreground mt-4">
